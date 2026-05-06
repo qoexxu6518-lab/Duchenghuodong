@@ -521,10 +521,34 @@ body.phase-preview .main-brief-rules { display: block; }
   0%,100% { transform: translate(-50%, -50%) scale(1);    box-shadow: 0 0 6px rgba(255,210,100,0.5), 0 2px 4px rgba(0,0,0,0.3); }
   50%     { transform: translate(-50%, -50%) scale(1.22); box-shadow: 0 0 22px rgba(255,210,100,1), 0 0 36px rgba(255,180,40,0.85), 0 2px 4px rgba(0,0,0,0.3); }
 }
+/* 我方未领奖城池：把右上角的打勾换成「元宝气泡」 */
 .mm-city.unclaimed-mine .mm-city-check {
-  background: linear-gradient(180deg, #ffd86b 0%, #c88a18 100%);
-  border-color: #5a3a08;
+  top: -14px; right: -14px;
+  width: 22px; height: 22px;
+  background: radial-gradient(circle at 50% 32%, #ffe089 0%, #f1bf52 50%, #c98a25 100%);
+  border: 2px solid #fff;
   color: #4a2604;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 18px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.55), inset 0 -3px 4px rgba(120,68,8,0.35), 0 0 8px rgba(255,210,100,0.85);
+  animation: mm-city-bubble-bob 1.3s ease-in-out infinite;
+}
+.mm-city.unclaimed-mine .mm-city-check::before {
+  /* 气泡尾巴：指向城池（左下方向） */
+  content: '';
+  position: absolute;
+  left: -2px; bottom: -3px;
+  width: 8px; height: 8px;
+  background: radial-gradient(circle at 50% 32%, #f1bf52 0%, #c98a25 100%);
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(45deg);
+  z-index: -1;
+}
+@keyframes mm-city-bubble-bob {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-2px); }
 }
 .mm-city-label {
   position: absolute;
@@ -4626,9 +4650,9 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
     <p class="doc-p">本系统是国战地图活动中的<span class="doc-hl">阶段结算奖励载体</span>，按 <b>30 天为一个赛季</b>组织（一年四季 · 每天对应一个季节，赛季首日为 <b>1 年·春</b>，每 4 天进入下一年）。一个赛季包含以下阶段：</p>
     <ul class="doc-ul">
       <li><span class="doc-hl">D1 赛季预热</span>：活动尚未开启，主界面展示赛季倒计时与战场地图预览</li>
-      <li><span class="doc-hl">D2–D4 开疆拓土</span>：赛季开端阶段，战场以<b>中立都城</b>为主；<b>不开启宝箱体系</b>，仅发放「<b>都城攻占元宝奖励</b>」</li>
+      <li><span class="doc-hl">D2–D4 开疆拓土</span>：赛季开端阶段，战场以<b>中立都城</b>为主；<b>该系统不发放宝箱奖励</b>，仅发放「<b>都城攻占元宝奖励</b>」</li>
       <li><span class="doc-hl">D5–D13 攻城掠地</span>：常规阶段，三国围绕 9 座都城展开 9 天的争夺战，每日结算发放宝箱奖励</li>
-      <li><span class="doc-hl">D14–D30 烽火连城</span>：进入赛季高潮阶段，地图迎来「烽火都城」<b>国家积分整体翻 3 倍</b>，城池视觉以烽火主题强化（金色楷体城名 + 火焰动效）</li>
+      <li><span class="doc-hl">D14–D30 烽火连城</span>：在赛季中期「<b>董卓之乱</b>」地图活动开启后，本活动从<b>那一天</b>起转入「<b>烽火连城</b>」形态；地图迎来「烽火都城」，城池视觉以烽火主题强化（金色楷体城名 + 火焰动效）；<b>国家积分另由数值策划配置</b>（演示为整体 ×3，实际可不设倍率）</li>
     </ul>
     <p class="doc-p">每个活动日（D2 起，包括开疆拓土 / 攻城掠地 / 烽火连城）内部又划分为 3 个时段，活动主界面随时段切换形态：</p>
     <ul class="doc-ul">
@@ -4690,11 +4714,12 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
     <table class="doc-table">
       <thead><tr><th>类型</th><th>含义</th><th>包含都城（魏视角举例）</th><th>积分（演示）</th></tr></thead>
       <tbody>
-        <tr><td><b>关内</b></td><td>本国本土都城，最好守</td><td>晋阳、洛阳（本国 2 座）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">1,000 / 座</span><br><span style="color:#c0392b;font-size:11px;">烽火期 ×3 = 3,000 / 座</span></td></tr>
-        <tr><td><b>关外</b></td><td>三国交界中立都城，争夺热点</td><td>徐州、长安、苍梧（3 座三国同为“关外”）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">3,000 / 座</span><br><span style="color:#c0392b;font-size:11px;">烽火期 ×3 = 9,000 / 座</span></td></tr>
-        <tr><td><b>敌境</b></td><td>另两国本土都城，远攻加分</td><td>南海、建业（吴本土）、永昌、汉中（蜀本土）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">8,000 / 座</span><br><span style="color:#c0392b;font-size:11px;">烽火期 ×3 = 24,000 / 座</span></td></tr>
+        <tr><td><b>关内</b></td><td>本国本土都城，最好守</td><td>晋阳、洛阳（本国 2 座）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">1,000 / 座</span></td></tr>
+        <tr><td><b>关外</b></td><td>三国交界中立都城，争夺热点</td><td>徐州、长安、苍梧（3 座三国同为“关外”）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">3,000 / 座</span></td></tr>
+        <tr><td><b>敌境</b></td><td>另两国本土都城，远攻加分</td><td>南海、建业（吴本土）、永昌、汉中（蜀本土）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">8,000 / 座</span></td></tr>
       </tbody>
     </table>
+    <div class="doc-note amber">⚠ <b>烽火期国家积分增幅</b>另由数值策划配置（演示为整体 ×3，实际可设其它倍率或不设倍率）。</div>
     <div class="doc-note blue">⚠ <b>分类以玩家的本国为参照</b>：同一座都城对 A 国是<b>关内</b>，对 B 与 C 国则是<b>敌境</b>。例：“南海 / 建业”是吴国的关内，对魏、蜀是敌境；“永昌 / 汉中”是蜀国的关内，对魏、吴是敌境。三国玩家看到的“关内 / 敌境名单”各不相同，但关外都城（徐州 / 长安 / 苍梧）三国一致。</div>
     <p class="doc-p">战斗时段内城池可被反复争夺，但<span class="doc-hl">不计算占领时长</span>，<b>仅以 22:00 结算时刻</b>各城池的归属为准。国家积分 = ∑ <span class="doc-hl">本国最终占领的城池积分</span>。</p>
 
@@ -5918,19 +5943,18 @@ function renderMainMap(phase) {
     el.style.left = c.left + '%';
     el.style.top  = c.top  + '%';
     el.textContent = c.short;
-    el.title = (isFenghuo ? '烽火都城 · ' : '都城 · ') + c.name + (isFenghuo ? '（积分 ×3）' : '');
+    el.title = (isFenghuo ? '烽火都城 · ' : '都城 · ') + c.name + (isFenghuo ? '（烽火期 · 国家积分增幅由数值配置）' : '');
     // ✓ 标识：该都城已被任意一方打下（结算期=全部，战斗期=已被攻下的）
     var wonBy = getCityWonBy(i, phase);
     var prevOwn = getCityPrevOwn(i);
     if (wonBy) {
       var check = document.createElement('span');
       check.className = 'mm-city-check';
-      check.textContent = '✓';
+      var isUnclaimed = (wonBy === MY_NATION && wonBy !== prevOwn && !getCityClaimed(i, phase));
+      // 已结束的都城显示打勾；我方未领奖城池显示元宝气泡（提示「可点击领奖」）
+      check.textContent = isUnclaimed ? '元' : '✓';
       el.appendChild(check);
-      // 我方"攻占"敌国都城且未领奖 → 金色脉冲提示（防守成功不计奖励）
-      if (wonBy === MY_NATION && wonBy !== prevOwn && !getCityClaimed(i, phase)) {
-        el.classList.add('unclaimed-mine');
-      }
+      if (isUnclaimed) el.classList.add('unclaimed-mine');
     }
     el.addEventListener('click', function(ev) {
       ev.stopPropagation();
@@ -6729,7 +6753,6 @@ function doQualityCharge() {
     demoState.chestState = 'quality-charged';
     demoState.animating = false;
     renderChestState();
-    showToast(QUALITY_TEXT[QUALITY_ORDER[demoState.qualityIndex]] + '宝箱品质已注入');
   });
 }
 
