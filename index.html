@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>都城SLG活动 · 交互文档 v0.6</title>
+<title>攻城掠地 / 烽火连城 SLG 活动 · 交互文档 v0.6</title>
 <style>
 /* ═══════════════════════════════ 基础重置 ═══════════════════════════════ */
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -407,8 +407,7 @@ body {
 }
 .main-stage::-webkit-scrollbar { display: none; }
 body.phase-preview .main-stage,
-body.phase-battle  .main-stage,
-body.phase-settlement .main-stage { display: flex; }
+body.phase-battle  .main-stage { display: flex; }
 
 /* 准备期 / 战斗中 隐藏宝箱与状态条；reward-cards-row 在战斗中复用（与结算期一致样式） */
 body.phase-preview .reward-cards-row,
@@ -427,14 +426,9 @@ body.phase-battle  #vault-goto-bar { display: none !important; }
 body.phase-battle .main-stage { bottom: 320px; }
 body.phase-battle .reward-cards-row { z-index: 10; }
 
-/* 领奖期：地图置顶 + 积分卡居中 + 宝箱置底（玩家可在同屏领取都城元宝与总宝箱奖励） */
-body.phase-settlement .main-stage  { bottom: 460px; }
-body.phase-settlement .main-brief-rules { display: none; }
-body.phase-settlement .reward-cards-row { bottom: 250px; }
-body.phase-settlement .chest-area  { top: auto; bottom: 56px; height: 180px; transform: translate(-50%, 0) scale(0.66); transform-origin: center bottom; }
-body.phase-settlement .chest-state-tag { display: none; }
-body.phase-settlement .chest-click-ring { bottom: 200px !important; }
-body.phase-settlement .chest-tap-label  { bottom: 168px !important; }
+/* 领奖期：宝箱区下移并缩小，与下方卡片在垂直空间中"相向靠拢" */
+body.phase-settlement .chest-area { top: 30%; height: 210px; }
+body.phase-settlement .chest-state-tag { bottom: auto; top: 320px; }
 
 /* 准备期：main-stage 占满（无奖励卡） */
 body.phase-preview .main-stage { bottom: 70px; }
@@ -494,61 +488,6 @@ body.phase-preview .main-brief-rules { display: block; }
 @keyframes mm-city-flicker {
   0%,100% { box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
   50%     { box-shadow: 0 0 14px rgba(255,236,140,0.85), 0 2px 4px rgba(0,0,0,0.3); }
-}
-/* 战斗已结束的都城：右上角打勾（明显） */
-.mm-city-check {
-  position: absolute;
-  top: -8px; right: -8px;
-  width: 20px; height: 20px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #5fcf83 0%, #1f6a3a 100%);
-  border: 2px solid #fff;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 900;
-  line-height: 16px;
-  text-align: center;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.55);
-  pointer-events: none;
-  z-index: 3;
-}
-/* 我方刚打下来、奖励未领：金色脉冲 + 缩放 */
-.mm-city.unclaimed-mine {
-  animation: mm-city-unclaimed 0.9s ease-in-out infinite;
-  z-index: 4;
-}
-@keyframes mm-city-unclaimed {
-  0%,100% { transform: translate(-50%, -50%) scale(1);    box-shadow: 0 0 6px rgba(255,210,100,0.5), 0 2px 4px rgba(0,0,0,0.3); }
-  50%     { transform: translate(-50%, -50%) scale(1.22); box-shadow: 0 0 22px rgba(255,210,100,1), 0 0 36px rgba(255,180,40,0.85), 0 2px 4px rgba(0,0,0,0.3); }
-}
-/* 我方未领奖城池：把右上角的打勾换成「元宝气泡」 */
-.mm-city.unclaimed-mine .mm-city-check {
-  top: -14px; right: -14px;
-  width: 22px; height: 22px;
-  background: radial-gradient(circle at 50% 32%, #ffe089 0%, #f1bf52 50%, #c98a25 100%);
-  border: 2px solid #fff;
-  color: #4a2604;
-  font-size: 12px;
-  font-weight: 900;
-  line-height: 18px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.55), inset 0 -3px 4px rgba(120,68,8,0.35), 0 0 8px rgba(255,210,100,0.85);
-  animation: mm-city-bubble-bob 1.3s ease-in-out infinite;
-}
-.mm-city.unclaimed-mine .mm-city-check::before {
-  /* 气泡尾巴：指向城池（左下方向） */
-  content: '';
-  position: absolute;
-  left: -2px; bottom: -3px;
-  width: 8px; height: 8px;
-  background: radial-gradient(circle at 50% 32%, #f1bf52 0%, #c98a25 100%);
-  border-right: 2px solid #fff;
-  border-bottom: 2px solid #fff;
-  transform: rotate(45deg);
-  z-index: -1;
-}
-@keyframes mm-city-bubble-bob {
-  0%,100% { transform: translateY(0); }
-  50%     { transform: translateY(-2px); }
 }
 .mm-city-label {
   position: absolute;
@@ -780,225 +719,6 @@ body.phase-preview .main-brief-rules { display: block; }
 .rank-info { flex: 1; min-width: 0; }
 .rank-name { font-size: 13px; font-weight: bold; color: #2c1e08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rank-score { font-size: 11px; color: #8b6914; margin-top: 2px; }
-.rank-pct {
-  font-size: 13px; font-weight: 900; color: #b03a18;
-  margin-left: 8px; flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #fff2c4, #ffd470);
-  padding: 3px 8px; border-radius: 8px;
-  border: 1px solid rgba(140,80,8,0.4);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-}
-.rank-item.self .rank-pct { background: linear-gradient(180deg, #ffe9a8, #ffbe48); }
-
-/* 本国杀敌积分弹窗 · 底部 sticky 自己排行 */
-.modal-panel.with-self-bar { position: relative; }
-.modal-panel.with-self-bar .modal-body { padding-bottom: 78px; }
-.nk-self-bar {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  padding: 8px 12px 10px;
-  background: linear-gradient(180deg, rgba(45,30,12,0.96), rgba(28,18,8,1));
-  border-top: 2px solid #c8a84e;
-  box-shadow: 0 -6px 14px rgba(0,0,0,0.4);
-  display: flex; align-items: center; gap: 10px;
-}
-.nk-self-bar .rank-num    { width: 26px; height: 26px; background: #ffd700; color: #5a2400; }
-.nk-self-bar .rank-avatar { width: 32px; height: 32px; font-size: 18px; background: #6b4e10; }
-.nk-self-bar .rank-info   { flex: 1; min-width: 0; color: #fff8e0; }
-.nk-self-bar .rank-name   { font-size: 12px; color: #fff8e0; }
-.nk-self-bar .rank-score  { font-size: 11px; color: rgba(255,232,180,0.78); }
-.nk-self-bar .rank-pct    { background: linear-gradient(180deg, #ffe9a8, #ffbe48); }
-.nk-self-bar .nk-self-reward {
-  flex-shrink: 0;
-  display: flex; align-items: center; gap: 4px;
-  font-size: 13px; font-weight: 900; color: #ffd070;
-  font-variant-numeric: tabular-nums;
-  margin-left: 4px;
-}
-.nk-self-bar .nk-self-reward .cap-loot-icon { width: 22px; height: 22px; font-size: 11px; }
-
-/* ═══ 都城奖励弹窗 ═══ */
-.cap-modal-body { padding: 14px 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-.cap-city-head {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px;
-  background: linear-gradient(180deg, #fff8e2 0%, #f0e0b0 100%);
-  border-radius: 12px;
-  border: 1.5px solid rgba(140,80,8,0.4);
-}
-.cap-city-icon {
-  width: 56px; height: 56px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #efe6c4 0%, #b8a875 100%);
-  border: 2px solid rgba(80,40,4,0.5);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 26px; font-weight: 900; color: #4a2818;
-  flex-shrink: 0;
-  box-shadow: inset 0 -3px 6px rgba(80,40,4,0.25);
-}
-.cap-city-icon.own-wei { background: linear-gradient(180deg, #f4a59a 0%, #b8453a 100%); color: #fff; border-color: #6a1812; }
-.cap-city-icon.own-shu { background: linear-gradient(180deg, #9adba8 0%, #2c8a45 100%); color: #fff; border-color: #144818; }
-.cap-city-icon.own-wu  { background: linear-gradient(180deg, #9ab8e2 0%, #2c5ec0 100%); color: #fff; border-color: #112a72; }
-.cap-city-meta { flex: 1; min-width: 0; }
-.cap-city-name { font-size: 18px; font-weight: 900; color: #3d2008; }
-.cap-city-sub  { font-size: 11px; color: #6e4a18; margin-top: 3px; }
-
-.cap-loot-row {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  padding: 14px 16px;
-  background: linear-gradient(180deg, rgba(255,236,170,0.85), rgba(248,212,120,0.85));
-  border-radius: 12px;
-  border: 1.5px dashed rgba(140,80,8,0.55);
-}
-.cap-loot-row.is-result {
-  background: linear-gradient(180deg, rgba(255,236,170,0.95), rgba(255,205,90,0.95));
-  border-style: solid;
-}
-.cap-loot-icon {
-  width: 38px; height: 38px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 32%, #ffe089 0%, #f1bf52 50%, #c98a25 100%);
-  border: 2px solid rgba(80,40,4,0.55);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 16px; font-weight: 900; color: #4a2604;
-  box-shadow: inset 0 -4px 6px rgba(120,68,8,0.3), 0 2px 4px rgba(0,0,0,0.15);
-  flex-shrink: 0;
-}
-.cap-loot-x { font-size: 22px; font-weight: 900; color: #6a3805; line-height: 1; }
-.cap-loot-num { font-size: 28px; font-weight: 900; color: #b03a18; font-variant-numeric: tabular-nums; line-height: 1; }
-.cap-loot-label { font-size: 12px; color: #6a3805; text-align: center; flex-basis: 100%; }
-
-.cap-rule-text {
-  padding: 10px 12px;
-  background: rgba(255,255,255,0.55);
-  border-radius: 10px;
-  font-size: 12px; line-height: 1.55; color: #4a2818;
-  text-align: center;
-  border: 1px solid rgba(140,80,8,0.25);
-}
-
-/* 战斗期/已结算的奖励框（可点击 → 本国杀敌积分） */
-.cap-reward-box {
-  position: relative;
-  padding: 12px;
-  background: linear-gradient(180deg, rgba(255,236,170,0.85), rgba(248,212,120,0.85));
-  border-radius: 12px;
-  border: 1.5px solid rgba(140,80,8,0.55);
-  cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
-  text-align: center;
-}
-.cap-reward-box:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
-.cap-reward-box-title { font-size: 12px; color: #6a3805; margin-bottom: 6px; }
-/* 可领奖励：温和高亮 + 轻度缩放呼吸 */
-.cap-reward-box.flashing {
-  background: linear-gradient(180deg, #fff2c4 0%, #ffd470 100%);
-  border: 2px solid #c8842a;
-  box-shadow: 0 2px 8px rgba(200,140,40,0.35);
-  animation: cap-reward-flash 1.6s ease-in-out infinite;
-}
-.cap-reward-box.flashing .cap-reward-box-title { color: #6a3805; font-weight: 700; }
-@keyframes cap-reward-flash {
-  0%,100% { transform: scale(1);    box-shadow: 0 2px 8px rgba(200,140,40,0.35); }
-  50%     { transform: scale(1.025); box-shadow: 0 2px 14px rgba(200,140,40,0.7); }
-}
-.cap-reward-box.claimed {
-  background: linear-gradient(180deg, #d8d8d8, #a8a8a8);
-  border-color: #6a6a6a;
-  cursor: pointer;
-  animation: none;
-}
-.cap-reward-box.claimed .cap-reward-box-title,
-.cap-reward-box.claimed .cap-loot-num,
-.cap-reward-box.claimed .cap-loot-x { color: #444; }
-.cap-reward-box-arrow {
-  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-  font-size: 16px; color: #6a3805; font-weight: 900;
-}
-
-/* 元宝展示行（icon ×N 单独成行） */
-.cap-yuanbao-row {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  margin-top: 6px;
-}
-.cap-yuanbao-row .cap-loot-icon { width: 36px; height: 36px; font-size: 16px; }
-.cap-yuanbao-row .cap-loot-num { font-size: 26px; }
-
-/* 城池状态徽章（在 head 右侧） */
-.cap-status-badge {
-  flex-shrink: 0;
-  padding: 5px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
-  border: 1.5px solid;
-  white-space: nowrap;
-}
-.cap-status-badge.fighting {
-  color: #fff;
-  background: linear-gradient(180deg, #ff6a3a, #b03018);
-  border-color: #6a1810;
-  animation: cap-status-pulse 1.4s ease-in-out infinite;
-}
-.cap-status-badge.ended {
-  color: #fff;
-  background: linear-gradient(180deg, #6e6e6e, #3a3a3a);
-  border-color: #1a1a1a;
-}
-@keyframes cap-status-pulse {
-  0%,100% { box-shadow: 0 0 6px rgba(255,80,20,0.4); }
-  50%     { box-shadow: 0 0 14px rgba(255,80,20,0.95); }
-}
-
-/* 归属变更信息（战斗结束后单独一行） */
-.cap-change-row {
-  padding: 8px 10px;
-  background: rgba(120,40,30,0.10);
-  border-left: 3px solid #b03a18;
-  border-radius: 4px;
-  font-size: 12px;
-  color: #4a2818;
-  line-height: 1.5;
-}
-.cap-change-row b { color: #b03a18; }
-
-.cap-enemy-tip {
-  padding: 10px 12px;
-  background: rgba(150,40,20,0.12);
-  border: 1px dashed rgba(150,40,20,0.55);
-  border-radius: 10px;
-  font-size: 12px; color: #7a2010; text-align: center;
-}
-
-.cap-modal-footer {
-  padding: 12px 16px; flex-shrink: 0;
-  border-top: 1px solid rgba(140,80,8,0.25);
-  background: rgba(245,236,210,0.7);
-}
-.cap-go-btn {
-  width: 100%; padding: 11px;
-  border: none; border-radius: 10px;
-  background: linear-gradient(180deg, #c8a84e 0%, #8b6914 100%);
-  color: #fff; font-size: 14px; font-weight: 900;
-  letter-spacing: 1px; cursor: pointer;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
-}
-.cap-go-btn.claim {
-  background: linear-gradient(180deg, #d7f15f 0%, #88a430 100%);
-  color: #2c1808;
-  animation: cap-claim-pulse 1.3s ease-in-out infinite;
-}
-@keyframes cap-claim-pulse {
-  0%,100% { transform: scale(1); }
-  50%     { transform: scale(1.04); }
-}
-.cap-go-btn.claimed {
-  background: linear-gradient(180deg, #ccc, #999);
-  color: #555; cursor: not-allowed;
-  animation: none;
-}
 
 /* ═══════════════════════════════ 奖励区间组件 ═══════════════════════════════ */
 .reward-row {
@@ -1292,8 +1012,7 @@ body.phase-preview .main-brief-rules { display: block; }
   box-sizing: border-box;
   user-select: none;
 }
-.ss-track .ss-seg-idle      { background: linear-gradient(180deg, rgba(120,120,120,0.6), rgba(60,60,60,0.65)); border-top-left-radius:14px; border-bottom-left-radius:14px; color:#e0e0e0; font-size:9px; }
-.ss-track .ss-seg-kaijiang  { background: linear-gradient(180deg, rgba(80,150,210,0.9), rgba(30,80,140,0.9)); color:#eaf4ff; }
+.ss-track .ss-seg-idle      { background: linear-gradient(180deg, rgba(120,120,120,0.6), rgba(60,60,60,0.65)); border-top-left-radius:14px; border-bottom-left-radius:14px; color:#e0e0e0; }
 .ss-track .ss-seg-gongcheng { background: linear-gradient(180deg, rgba(80,140,90,0.85), rgba(40,90,55,0.85)); }
 .ss-track .ss-seg-dongzhuo  { background: linear-gradient(180deg, rgba(180,40,40,0.95), rgba(90,15,15,0.95)); font-size:9px; }
 .ss-track .ss-seg-fenghuo   { background: linear-gradient(180deg, rgba(255,140,40,0.9), rgba(180,60,10,0.95)); border-top-right-radius:14px; border-bottom-right-radius:14px; }
@@ -1337,7 +1056,7 @@ body.stage-fenghuo .mm-city-label::before { content: '烽火·'; }
 }
 /* 未开启：遮挡内容 */
 body.stage-idle .main-stage::after {
-  content: '赛季未开启 · 从第 2 天 开启《开疆拓土》';
+  content: '赛季未开启 · 从第 4 天 20:00 开启《攻城掠地》';
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
   background: rgba(0,0,0,0.78);
@@ -1345,27 +1064,6 @@ body.stage-idle .main-stage::after {
   text-shadow: 0 1px 4px rgba(0,0,0,0.8);
   z-index: 50; pointer-events: none;
 }
-
-/* ===== 开疆拓土（D2–D4）：无宝箱体系，只有攻占都城的元宝奖励 ===== */
-body.stage-kaijiang .activity-title {
-  color: #8cd0ff;
-  text-shadow: 0 0 8px rgba(80,160,240,0.7), 0 0 16px rgba(40,110,200,0.5);
-}
-/* 隐藏宝箱相关的一切 UI（奖励卡、宝箱、状态标、引导环、vault 跳转条） */
-body.stage-kaijiang .reward-cards-row,
-body.stage-kaijiang .chest-area,
-body.stage-kaijiang .chest-state-tag,
-body.stage-kaijiang .chest-click-ring,
-body.stage-kaijiang .chest-tap-label,
-body.stage-kaijiang #vault-goto-bar { display: none !important; }
-/* 主舊占满全屏，不让出底部（不论处于哪个 phase）*/
-body.stage-kaijiang .main-stage { bottom: 70px !important; }
-/* 简要规则：开疆拓土期间常驻显示（只保留攻占都城那一行） */
-body.stage-kaijiang .main-brief-rules { display: block !important; }
-body.stage-kaijiang .main-brief-rules .mbr-title,
-body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-nation,
-body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-personal { display: none !important; }
-body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: none !important; padding: 4px 0 !important; }
 
 /* ═══ 时间进度条（手机框下，拖拽切换阶段）═══ */
 .time-scrubber {
@@ -3744,20 +3442,16 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
         </div>
       </div>
 
-      <!-- 简要规则（准备期显示；开疆拓土阶段常驻显示且仅保留「攻占都城」一行） -->
+      <!-- 简要规则（仅准备期显示） -->
       <div class="main-brief-rules" id="main-brief-rules">
         <div class="mbr-title">玩法简介</div>
-        <div class="mbr-row mbr-row-nation">
+        <div class="mbr-row">
           <div class="mbr-icon">🏰</div>
           <div class="mbr-text"><b>国家抢城</b>：每晚 20:00 开战，三国争夺 9 座都城；22:00 结算时，本国占领的都城积分越高 → 全国玩家获得的<b>宝箱品质</b>越高</div>
         </div>
-        <div class="mbr-row mbr-row-personal">
+        <div class="mbr-row">
           <div class="mbr-icon">⚔️</div>
-          <div class="mbr-text"><b>个人拿分</b>：在活动持续期间，于<b>任意城池</b>的杀敌与损兵均累计为个人积分，积分高低决定三国名次 → 名次越靠前本场获得的<b>宝箱数量</b>越多</div>
-        </div>
-        <div class="mbr-row mbr-row-capital">
-          <div class="mbr-icon">💰</div>
-          <div class="mbr-text"><b>攻占都城</b>：每座都城<b>仅可被攻下 1 次</b>；攻下瞬间结算<b>掠夺元宝</b>，由打下该都城的国家成员按<b>个人杀敌积分占比</b>分配</div>
+          <div class="mbr-text"><b>个人拿分</b>：在都城内的杀敌与损兵换算成个人积分，积分高低决定三国名次 → 名次越靠前本场获得的<b>宝箱数量</b>越多</div>
         </div>
       </div>
 
@@ -3872,7 +3566,6 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
           <button class="info-modal-tab active" data-info-tab="overview" id="info-tab-btn-overview" onclick="switchInfoTab('overview')">攻城掠地</button>
           <button class="info-modal-tab" data-info-tab="nation" onclick="switchInfoTab('nation')">国家积分</button>
           <button class="info-modal-tab" data-info-tab="personal" onclick="switchInfoTab('personal')">个人积分</button>
-          <button class="info-modal-tab" data-info-tab="capital" onclick="switchInfoTab('capital')">攻占都城</button>
         </div>
         <div class="info-modal-body">
 
@@ -3917,17 +3610,6 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
                 </div>
               </div>
             </div>
-
-            <div class="info-section">
-              <h4>元宝奖励</h4>
-              <div class="info-card-row">
-                <div class="info-card-icon">💰</div>
-                <div>
-                  <div class="info-card-name">攻占都城 · 立结元宝</div>
-                  <div class="info-card-desc">每座都城<b>仅可被攻下 1 次</b>；攻下瞬间向打下该都城的国家成员结算<b>掠夺元宝</b>，按个人<b>本国杀敌积分占比</b>分配。</div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <!-- Tab 2：国家积分规则 -->
@@ -3949,7 +3631,7 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
           <!-- Tab 3：个人积分规则 -->
           <div class="info-tab-pane" id="info-tab-personal">
             <h4>计分范围</h4>
-            <p>在活动持续期间，于 <b>任意城池</b>（含 9 座都城及其它城池）的<b>杀敌与损兵</b>均累计为个人积分。</p>
+            <p>仅 <b>9 座都城范围内</b>产生的杀敌与伤亡计入个人积分；都城以外的战斗不计入。</p>
             <h4>战斗时段</h4>
             <p>每日 <b>20:00 ~ 22:00</b>。</p>
             <h4>得分构成</h4>
@@ -3961,22 +3643,6 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
             <p>个人积分 = 击杀得分 + 损兵补偿。</p>
             <h4>奖励档位</h4>
             <p>按个人积分在<b>全服三国玩家</b>中的<b>名次档位</b>决定本场可获得的<b>宝箱数量</b>，名次越靠前数量越多。</p>
-          </div>
-
-          <!-- Tab 4：攻占都城规则 -->
-          <div class="info-tab-pane" id="info-tab-capital">
-            <h4>开放时段</h4>
-            <p><b>开疆拓土（D2–D4）与攻城掠地 / 烽火连城（D5–D30）</b>均开启都城攻占奖励；每日 <b>20:00 ~ 22:00</b> 为可被攻打窗口，每座都城在该时段内 <b>仅可被攻下 1 次</b>。</p>
-            <h4>掠夺元宝结算</h4>
-            <p>都城被打下的<b>瞬间</b>立即结算一次<b>元宝奖励</b>，奖励仅发放给<b>打下该都城的国家成员</b>。</p>
-            <p>每座都城可被掠夺的元宝数量沿用既有<b>城池产出机制</b>（不同都城产出不同）。</p>
-            <h4>防守判定</h4>
-            <p><b>占领国需持续防守满 2 小时</b>（即 22:00 结算时仍在本国手中）才计作防守成功；<b>战斗期内不会出现防守成功状态</b>，只记录「被攻下」事件。防守成功的都城掠夺收益<b>归入国库</b>，玩家不分得元宝。</p>
-            <h4>个人分配规则</h4>
-            <p>个人可分得元宝 = 都城掠夺总额 × <b>个人当前杀敌得分 ÷ 本国所有成员杀敌得分</b>。</p>
-            <p>未参与杀敌的成员将不会分得任何元宝。</p>
-            <h4>未领取处理</h4>
-            <p>领奖期未及时领取的元宝奖励，将于次日 <b>04:00</b> 通过<b>邮件</b>统一补发。</p>
           </div>
         </div>
       </div>
@@ -4508,36 +4174,6 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
     </div>
   </div><!-- /modal-personal -->
 
-  <!-- ─── 弹窗：都城奖励（点击地图都城弹出） ─── -->
-  <div class="modal-overlay" id="modal-capital">
-    <div class="modal-panel">
-      <div class="modal-header">
-        <div class="modal-title">🏰 <span id="cap-modal-title">都城奖励</span></div>
-        <div class="modal-close" onclick="closeModal('modal-capital')">✕</div>
-      </div>
-      <div class="cap-modal-body" id="cap-modal-body">
-        <!-- 由 renderCapitalModal 动态填充 -->
-      </div>
-      <div class="cap-modal-footer" id="cap-modal-footer">
-        <button class="cap-go-btn" id="cap-go-btn" onclick="onCapitalFooterClick()">前往都城</button>
-      </div>
-    </div>
-  </div><!-- /modal-capital -->
-
-  <!-- ─── 弹窗：本国杀敌积分（无分页） ─── -->
-  <div class="modal-overlay" id="modal-nation-kill">
-    <div class="modal-panel with-self-bar">
-      <div class="modal-header">
-        <div class="modal-title">⚔️ 本国杀敌积分</div>
-        <div class="modal-close" onclick="closeModal('modal-nation-kill')">✕</div>
-      </div>
-      <div class="modal-body">
-        <div class="rank-list" id="nation-kill-list"><!-- 由 renderNationKillModal 动态填充 --></div>
-      </div>
-      <div class="nk-self-bar" id="nk-self-bar"><!-- 由 renderNationKillModal 动态填充 --></div>
-    </div>
-  </div><!-- /modal-nation-kill -->
-
   <!-- 注：原 modal-nation-rules / modal-personal-rules 已合并入 help-modal-overlay 的 3 个分页 -->
 
   <!-- 宝箱信息气泡（全局，绝对定位） -->
@@ -4569,13 +4205,11 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
       <span class="ts-head-time" id="ss-head-day">第 1 天</span>
     </div>
     <div class="ts-track ss-track" id="ss-track">
-      <div class="ts-seg ss-seg-idle"      style="left:0%;            width:3.33%;">D1</div>
-      <div class="ts-seg ss-seg-kaijiang"  style="left:3.33%;         width:10%;">开疆拓土 (2-4)</div>
-      <div class="ts-seg ss-seg-gongcheng" style="left:13.33%;        width:30%;">攻城掠地 (5-13)</div>
+      <div class="ts-seg ss-seg-idle"      style="left:0%;            width:10%;">未开启</div>
+      <div class="ts-seg ss-seg-gongcheng" style="left:10%;           width:33.33%;">攻城掠地 (4-13)</div>
       <div class="ts-seg ss-seg-fenghuo"   style="left:43.33%;        width:56.67%;">烽火连城 (14-30)</div>
       <div class="ts-tick" style="left:0%;"><span>D1</span></div>
-      <div class="ts-tick" style="left:3.33%;"><span>D2</span></div>
-      <div class="ts-tick" style="left:13.33%;"><span>D5</span></div>
+      <div class="ts-tick" style="left:10%;"><span>D4</span></div>
       <div class="ts-tick" style="left:43.33%;"><span>D14</span></div>
       <div class="ts-tick" style="left:100%;"><span>D30</span></div>
       <div class="ts-thumb" id="ss-thumb" style="left:0%;"></div>
@@ -4630,7 +4264,7 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
   <div class="doc-nav">
     <!-- 顶行：大标题 + 阶段切换 + 参考截图按钮 -->
     <div class="doc-nav-top">
-      <div class="doc-nav-title">都城SLG活动</div>
+      <div class="doc-nav-title">攻城掠地 / 烽火连城 SLG 活动</div>
       <!-- 阶段切换已移至游戏界面底部 -->
       <!-- 参考截图按钮，在新标签页打开 -->
       <a href="references.html" target="_blank" class="doc-ref-btn">📷 参考截图</a>
@@ -4639,28 +4273,27 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
   <div class="doc-body" id="doc-body">
 
     <!-- 标题区 -->
-    <div class="doc-h1">都城SLG活动</div>
-    <div class="doc-subtitle">版本 0.7 &nbsp;·&nbsp; 2026-04-29 &nbsp;·&nbsp; 30 天赛季 4 阶段生命周期（未开启 · 开疆拓土 · 攻城掠地 · 烽火连城） · 叠加都城攻占元宝奖励</div>
+    <div class="doc-h1">攻城掠地 / 烽火连城 SLG 活动</div>
+    <div class="doc-subtitle">版本 0.6 &nbsp;·&nbsp; 2026-04-29 &nbsp;·&nbsp; 30 天赛季双阶段（攻城掠地 + 烽火连城） · 3 阶段日常生命周期 · 国家积分 + 个人积分</div>
     <hr class="doc-divider-title">
 
     <!-- ─── 章节一：系统概述 ─── -->
     <a class="doc-anchor" id="doc-overview"></a>
     <div class="doc-h2"><span><span class="doc-section-num">一</span>系统概述</span></div>
 
-    <p class="doc-p">本系统是国战地图活动中的<span class="doc-hl">阶段结算奖励载体</span>，按 <b>30 天为一个赛季</b>组织（一年四季 · 每天对应一个季节，赛季首日为 <b>1 年·春</b>，每 4 天进入下一年）。一个赛季包含以下阶段：</p>
+    <p class="doc-p">本系统是国战地图活动中的<span class="doc-hl">阶段结算奖励载体</span>，按 <b>30 天为一个赛季</b>组织（一年四季 · 每天对应一个季节，赛季首日为 <b>1 年·春</b>，每 4 天进入下一年）。一个赛季包含两个连续阶段：</p>
     <ul class="doc-ul">
-      <li><span class="doc-hl">D1 赛季预热</span>：活动尚未开启，主界面展示赛季倒计时与战场地图预览</li>
-      <li><span class="doc-hl">D2–D4 开疆拓土</span>：赛季开端阶段，战场以<b>中立都城</b>为主；<b>该系统不发放宝箱奖励</b>，仅发放「<b>都城攻占元宝奖励</b>」</li>
-      <li><span class="doc-hl">D5–D13 攻城掠地</span>：常规阶段，三国围绕 9 座都城展开 9 天的争夺战，每日结算发放宝箱奖励</li>
-      <li><span class="doc-hl">D14–D30 烽火连城</span>：在赛季中期「<b>董卓之乱</b>」地图活动开启后，本活动从<b>那一天</b>起转入「<b>烽火连城</b>」形态；地图迎来「烽火都城」，城池视觉以烽火主题强化（金色楷体城名 + 火焰动效）；<b>国家积分另由数值策划配置</b>（演示为整体 ×3，实际可不设倍率）</li>
+      <li><span class="doc-hl">D1–D3 赛季预热</span>：活动尚未开启，主界面展示赛季倒计时与战场地图预览</li>
+      <li><span class="doc-hl">D4–D13 攻城掠地</span>：常规阶段，三国围绕 9 座都城展开 10 天的争夺战</li>
+      <li><span class="doc-hl">D14–D30 烽火连城</span>：进入赛季高潮阶段，地图迎来「烽火都城」<b>国家积分整体翻 3 倍</b>，城池视觉以烽火主题强化（金色楷体城名 + 火焰动效）</li>
     </ul>
-    <p class="doc-p">每个活动日（D2 起，包括开疆拓土 / 攻城掠地 / 烽火连城）内部又划分为 3 个时段，活动主界面随时段切换形态：</p>
+    <p class="doc-p">每个活动日（D4 起）内部又划分为 3 个时段，活动主界面随时段切换形态：</p>
     <ul class="doc-ul">
       <li><span class="doc-hl">准备期（04:00–20:00）</span>：展示战场地图 + 玩法简介，供玩家预览局势与了解规则</li>
       <li><span class="doc-hl">战斗期（20:00–22:00）</span>：玩家围绕 9 个都城展开攻防；主界面同步展示实时地图 + 国家/个人积分</li>
       <li><span class="doc-hl">领奖期（22:00–次日 04:00）</span>：阶段结算后由玩家点击宝箱领取，未领取者 04:00 邮件补发</li>
     </ul>
-    <p class="doc-p">阶段结束（22:00）时系统按以下两个维度为玩家分配宝箱（<b>仅限「攻城掠地」与「烽火连城」两阶段</b>；开疆拓土阶段不开宝箱发放）：</p>
+    <p class="doc-p">阶段结束（22:00）时系统按以下两个维度为玩家分配宝箱：</p>
     <ul class="doc-ul">
       <li><span class="doc-hl">国家总体得分</span> —— 决定宝箱<span class="doc-hl">品质</span>（木制 / 青铜 / 白银 / 黄金 / 钻石，共五档）</li>
       <li><span class="doc-hl">玩家个人得分</span> —— 决定宝箱<span class="doc-hl">数量</span>（由数值配置定义，最高三位数）</li>
@@ -4714,12 +4347,11 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
     <table class="doc-table">
       <thead><tr><th>类型</th><th>含义</th><th>包含都城（魏视角举例）</th><th>积分（演示）</th></tr></thead>
       <tbody>
-        <tr><td><b>关内</b></td><td>本国本土都城，最好守</td><td>晋阳、洛阳（本国 2 座）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">1,000 / 座</span></td></tr>
-        <tr><td><b>关外</b></td><td>三国交界中立都城，争夺热点</td><td>徐州、长安、苍梧（3 座三国同为“关外”）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">3,000 / 座</span></td></tr>
-        <tr><td><b>敌境</b></td><td>另两国本土都城，远攻加分</td><td>南海、建业（吴本土）、永昌、汉中（蜀本土）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">8,000 / 座</span></td></tr>
+        <tr><td><b>关内</b></td><td>本国本土都城，最好守</td><td>晋阳、洛阳（本国 2 座）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">1,000 / 座</span><br><span style="color:#c0392b;font-size:11px;">烽火期 ×3 = 3,000 / 座</span></td></tr>
+        <tr><td><b>关外</b></td><td>三国交界中立都城，争夺热点</td><td>徐州、长安、苍梧（3 座三国同为“关外”）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">3,000 / 座</span><br><span style="color:#c0392b;font-size:11px;">烽火期 ×3 = 9,000 / 座</span></td></tr>
+        <tr><td><b>敌境</b></td><td>另两国本土都城，远攻加分</td><td>南海、建业（吴本土）、永昌、汉中（蜀本土）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">8,000 / 座</span><br><span style="color:#c0392b;font-size:11px;">烽火期 ×3 = 24,000 / 座</span></td></tr>
       </tbody>
     </table>
-    <div class="doc-note amber">⚠ <b>烽火期国家积分增幅</b>另由数值策划配置（演示为整体 ×3，实际可设其它倍率或不设倍率）。</div>
     <div class="doc-note blue">⚠ <b>分类以玩家的本国为参照</b>：同一座都城对 A 国是<b>关内</b>，对 B 与 C 国则是<b>敌境</b>。例：“南海 / 建业”是吴国的关内，对魏、蜀是敌境；“永昌 / 汉中”是蜀国的关内，对魏、吴是敌境。三国玩家看到的“关内 / 敌境名单”各不相同，但关外都城（徐州 / 长安 / 苍梧）三国一致。</div>
     <p class="doc-p">战斗时段内城池可被反复争夺，但<span class="doc-hl">不计算占领时长</span>，<b>仅以 22:00 结算时刻</b>各城池的归属为准。国家积分 = ∑ <span class="doc-hl">本国最终占领的城池积分</span>。</p>
 
@@ -4788,30 +4420,16 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
     </div>
 
     <div class="doc-h3"><span>3.1 总体布局</span></div>
-    <p class="doc-p">活动主界面的<b>外框结构</b>（顶部活动标题 / 副标题 + i 按钮、底部活动倒计时）在所有阶段下保持一致；<b>主体内容区</b>会随当前赛季阶段（开疆拓土 / 攻城掠地 / 烽火连城）与日内时段（准备 / 战斗 / 领奖）切换形态：</p>
+    <p class="doc-p">活动主界面的<b>外框结构</b>（顶部活动标题 / 副标题 + i 按钮、底部活动倒计时）在三个阶段下保持一致；<b>主体内容区</b>会随阶段切换三种不同形态：</p>
     <ul class="doc-ul">
-      <li>顶部：活动标题（<b>开疆拓土 / 攻城掠地 / 烽火连城</b>，随赛季阶段切换）+ 赛季副标题 + 右上角 <b>i 按钮</b>（任意阶段点击均打开详细规则弹窗）</li>
+      <li>顶部：活动标题 "<b>攻城掠地</b>" + 赛季副标题 + 右上角 <b>i 按钮</b>（任意阶段点击均打开详细规则弹窗）</li>
       <li>底部：活动倒计时（提示距离下一阶段开始的时间）</li>
-      <li>中部主体：随阶段呈现 <b>开疆拓土（特殊态） / 准备期 / 战斗期 / 领奖期</b> 四种形态（详见 3.2 ~ 3.5）</li>
+      <li>中部主体：随阶段呈现 <b>准备期 / 战斗期 / 领奖期</b> 三种形态（详见 3.2 ~ 3.4）</li>
     </ul>
 
     <div class="doc-h3">
-      <span>3.2 开疆拓土形态（D2–D4，每日同样的 04:00 / 20:00 / 22:00 时段切换）</span>
-      <button class="doc-jump-btn" onclick="setSeasonDay(3); jumpScene('main-preview')">↗ 查看原型</button>
-    </div>
-    <p class="doc-p">D2–D4 期间，每日仍按 <b>04:00 – 20:00 准备期 / 20:00 – 22:00 战斗期 / 22:00 – 次日 04:00 领奖期</b> 三个时段切换，但主界面进入<b>简化形态</b>，仅保留与都城攻占相关的元素（不展示宝箱与积分卡）：</p>
-    <ul class="doc-ul">
-      <li><span class="doc-hl">战场地图（中立都城为主）</span>：9 座都城中仅本国本都为已归属，<b>其余多为「无主」中立都城</b>（米色），等待三国拓荒</li>
-      <li><span class="doc-hl">攻占都城规则常驻</span>：地图下方常驻显示「攻占都城」一行规则提示，<b>不论准备期 / 战斗期 / 领奖期都不消失</b>，因为本阶段唯一玩法即都城攻占</li>
-      <li><span class="doc-hl">点击都城</span>：弹出都城详情弹窗，展示掠夺元宝、当前归属、个人可分得值、攻占领奖等（与攻城掠地阶段同套弹窗）；<b>仅 20:00–22:00 战斗期内</b>开放都城进攻，每座都城在该时段内仅可被攻下 1 次</li>
-      <li><b>不显示</b>：奖励卡片（国家积分卡 / 个人积分卡）、宝箱主视觉、宝箱状态条、引导环 —— 本阶段不开启宝箱体系</li>
-      <li><span class="doc-hl">i 按钮帮助弹窗</span>：仅展示「攻占都城」单页签（其它页签隐藏），避免误导</li>
-    </ul>
-    <div class="doc-note blue">⚠ 开疆拓土的设计目的是给玩家几天热身：通过攻占无主城池快速积累元宝奖励、熟悉都城点击与领奖流程，为 D5 起的正式攻城掠地做铺垫。每日 22:00 同样邮件补发未领取的元宝奖励。</div>
-
-    <div class="doc-h3">
-      <span>3.3 准备期形态（攻城掠地 / 烽火连城阶段，04:00 – 20:00）</span>
-      <button class="doc-jump-btn" onclick="setSeasonDay(6); jumpScene('main-preview')">↗ 查看原型</button>
+      <span>3.2 准备期形态（04:00 – 20:00）</span>
+      <button class="doc-jump-btn" onclick="jumpScene('main-preview')">↗ 查看原型</button>
     </div>
     <p class="doc-p">主体显示<b>战场地图</b>+<b>玩法简介</b>，让玩家提前了解战局与规则：</p>
     <ul class="doc-ul">
@@ -4822,7 +4440,7 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
     </ul>
 
     <div class="doc-h3">
-      <span>3.4 战斗期形态（20:00 – 22:00）</span>
+      <span>3.3 战斗期形态（20:00 – 22:00）</span>
       <button class="doc-jump-btn" onclick="jumpScene('main-battle')">↗ 查看原型</button>
     </div>
     <p class="doc-p">主体显示<b>战场地图</b>+<b>实时积分卡片</b>，玩家可一眼看到当前局势与自身得分：</p>
@@ -4836,7 +4454,7 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
     <div class="doc-note blue">国家 / 个人积分卡的<b>外观与位置</b>在战斗期与领奖期保持一致（均为左积分明细 / 右奖励预览的水平拆分卡），仅<b>数据</b>差异：战斗期为实时预览值，领奖期为最终结算值。</div>
 
     <div class="doc-h3">
-      <span>3.5 领奖期形态（22:00 – 次日 04:00）</span>
+      <span>3.4 领奖期形态（22:00 – 次日 04:00）</span>
       <button class="doc-jump-btn" onclick="jumpScene('main-settlement')">↗ 查看原型</button>
     </div>
     <p class="doc-p">主体恢复<b>大宝箱悬浮居中</b>形态（参考皇室战争宝箱界面）：暗色国战调背景，宝箱带浮动动画与光晕环。</p>
@@ -4849,7 +4467,7 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
     <div class="doc-note blue">领奖期内若玩家未点击宝箱，系统在次日 <b>04:00</b> 自动结算并通过<b>邮件</b>补发宝箱。</div>
 
     <div class="doc-h3">
-      <span>3.6 排行 / 奖励弹窗（战斗期 + 领奖期共用）</span>
+      <span>3.5 排行 / 奖励弹窗（战斗期 + 领奖期共用）</span>
       <button class="doc-jump-btn" onclick="openModal('modal-nation')">↗ 国家积分弹窗</button>
     </div>
     <p class="doc-p">点击国家 / 个人积分卡片后弹出对应面板（参考 King Shot 得分奖励面板），弹窗结构如下：</p>
@@ -4863,7 +4481,7 @@ body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: 
     </ul>
     <div class="doc-note blue">战斗期与领奖期共用同一套弹窗，仅数据快照不同。</div>
 
-    <div class="doc-h3"><span>3.7 领取宝箱</span></div>
+    <div class="doc-h3"><span>3.6 领取宝箱</span></div>
     <p class="doc-p">领奖期结算动画播放完毕后，界面出现<span class="doc-hl">领取宝箱</span>按钮，点击后宝箱直接<span class="doc-hl">入库并跳转至宝箱界面</span>。回到主界面后，按钮保留为"前往宝箱界面"，方便重复进入开启。</p>
     <ul class="doc-ul">
       <li>玩家可存放不开，活动过期后宝箱同样保留在宝箱界面</li>
@@ -4935,7 +4553,6 @@ function openModal(id) {
   document.getElementById(id).classList.add('active');
   if (id === 'modal-nation') setActiveSceneChip('modal-nation');
   else if (id === 'modal-personal') setActiveSceneChip('modal-personal');
-  else if (id === 'modal-nation-kill' && typeof renderNationKillModal === 'function') renderNationKillModal();
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove('active');
@@ -5285,7 +4902,6 @@ function setPhase(phase) {
     refs.countdownPrefix.textContent = '结算期 · 距下次开战';
     setActiveSceneChip('main-settlement');
     resetSettlementState();
-    renderMainMap('settlement');
   } else if (demoState.phase === 'battle') {
     refs.countdownPrefix.textContent = '战斗进行中 · 距结算';
     setActiveSceneChip('main-battle');
@@ -5816,121 +5432,11 @@ var PREVIEW_OCCUPATION = ['wei','wei','wu','wu','shu','shu','wei','wei','shu'];
 var BATTLE_OCCUPATION  = ['wei','wei','wu','wu','shu','shu','wei','wei','neutral'];
 var BATTLE_FLICKER_IDX = [6, 8]; // 徐州、苍梧 交战中
 
-/* ─── 都城单独奖励：数据模型（新增） ─── */
-var MY_NATION = 'wei';
-var NATION_NAME_CN = { wei: '魏国', shu: '蜀国', wu: '吴国' };
-// 每座都城可被掠夺的元宝数（沿用老掠夺机制的产出值，本 demo 写死示例值）
-var CITY_LOOT_GOLD = [800, 1500, 1200, 600, 700, 500, 2000, 1800, 1600];
-// 战斗期结果：null = 仍在交战；'wei'/'shu'/'wu' = 已被该国攻下
-// 演示：晋阳(0)/徐州(6) 我方守城成功（无掠夺奖励）；建业(2) 吴国守城；永昌(5) 我方攻占蜀国都城且未领；其余仍交战
-var BATTLE_RESULT = [
-  'wei', null, 'wu', null, null, 'wei', 'wei', null, null
-];
-// 战斗期"我方已攻占敌城但未领奖"的都城下标（用于金色脉冲提示）
-var BATTLE_CLAIMED_STATE = { 5: false };
-function getBattleClaimedSet() {
-  return BATTLE_CLAIMED_STATE;
-}
-// 结算期结果：未被攻下的中立都城仍为 'neutral'（未发生战斗 = 不打勾）
-var SETTLEMENT_RESULT = ['wei','wei','wu','wu','shu','shu','wei','wei','shu'];
-// 结算期"我方已打下、奖励是否已领"
-var SETTLEMENT_CLAIMED = { 0: false, 1: true, 6: true, 7: true };
-
-/* ─── 开疆拓土（D2–D4）专用演示数据 ─── */
-// 准备期：仅本都有主，其余 6 座为中立
-var KAIJIANG_PREVIEW_OCC    = ['wei','neutral','wu','neutral','neutral','shu','wei','neutral','neutral'];
-// 战斗期中（演示）：部分中立都城被攻下，未发生战斗的仍为 neutral；null = 仍在交战
-var KAIJIANG_BATTLE_RESULT  = [null, 'wei', null, 'wu', null, null, null, null, 'wei'];
-// 结算期（演示）：未被攻下的中立都城保持 'neutral'（不打勾）
-var KAIJIANG_SETTLEMENT     = ['wei','wei','wu','wu','neutral','shu','wei','neutral','wei'];
-var KAIJIANG_BATTLE_CLAIMED = { 1: false, 8: false };
-var KAIJIANG_SETTLEMENT_CLAIMED = { 1: true, 8: false };
-
-/* 取当前阶段下某座都城的「原归属」（准备期颜色） */
-function getCityPrevOwn(idx) {
-  if (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang') {
-    return KAIJIANG_PREVIEW_OCC[idx];
-  }
-  return PREVIEW_OCCUPATION[idx];
-}
-
-// 本国杀敌积分（魏国，含玩家本人）
-var NATION_KILL_RANK = [
-  { name: '铁血战神', avatar: '👑', score: 48200 },
-  { name: '沙场老将', avatar: '🗡️', score: 39500 },
-  { name: '破阵英雄', avatar: '🛡️', score: 31800 },
-  { name: '锐矢猎人', avatar: '🏹', score: 22400 },
-  { name: '奇术师',   avatar: '🔮', score: 18900 },
-  { name: '我',       avatar: '⭐', score: 18500, self: true },
-  { name: '刀锋游侠', avatar: '⚔️', score: 16300 },
-  { name: '龙骑先锋', avatar: '🐲', score: 14750 },
-  { name: '疾风传令', avatar: '🪃', score: 12400 },
-  { name: '暗影刺客', avatar: '🗡️', score: 10200 },
-  { name: '铁壁守卫', avatar: '🛡️', score: 8600 }
-];
-function getNationTotalKill() {
-  return NATION_KILL_RANK.reduce(function(s, p) { return s + p.score; }, 0);
-}
-function getMyKillShare() {
-  var me = NATION_KILL_RANK.find(function(p) { return p.self; });
-  if (!me) return 0;
-  return me.score / getNationTotalKill();
-}
-function getMyCapitalReward(idx) {
-  return Math.round(CITY_LOOT_GOLD[idx] * getMyKillShare());
-}
-
-/* 当前点击的都城下标（用于 modal-capital 内部按钮回调） */
-var capitalModalCityIdx = -1;
-
-/* 取当前阶段下某座都城的归属状态：null/未决 | 'wei'/'shu'/'wu' */
-function getCityWonBy(idx, phase) {
-  var isKj = (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang');
-  var raw;
-  if (isKj) {
-    if (phase === 'settlement') raw = KAIJIANG_SETTLEMENT[idx];
-    else if (phase === 'battle') raw = KAIJIANG_BATTLE_RESULT[idx];
-    else raw = null;
-  } else {
-    if (phase === 'settlement') raw = SETTLEMENT_RESULT[idx];
-    else if (phase === 'battle') raw = BATTLE_RESULT[idx];
-    else raw = null;
-  }
-  // 中立城未发生战斗 → 视同 null（不打勾、不出现「已被攻下」提示）
-  if (raw === 'neutral') return null;
-  return raw || null;
-}
-/* 取该都城对玩家是否"已领"（仅在 wonBy === MY_NATION 时有意义） */
-function getCityClaimed(idx, phase) {
-  var isKj = (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang');
-  if (isKj) {
-    if (phase === 'settlement') return !!KAIJIANG_SETTLEMENT_CLAIMED[idx];
-    if (phase === 'battle')     return !!KAIJIANG_BATTLE_CLAIMED[idx];
-    return false;
-  }
-  if (phase === 'settlement') return !!SETTLEMENT_CLAIMED[idx];
-  if (phase === 'battle')     return !!getBattleClaimedSet()[idx];
-  return false;
-}
-
 function renderMainMap(phase) {
   var stage = document.getElementById('main-map-stage');
   if (!stage) return;
-  var isKaijiangStage = (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang');
-  // 基础占领：开疆拓土阶段使用专用表（大量中立）；其它阶段按另外逻辑
-  var occ;
-  if (isKaijiangStage) {
-    if (phase === 'settlement') occ = KAIJIANG_SETTLEMENT.slice();
-    else if (phase === 'battle') {
-      occ = KAIJIANG_PREVIEW_OCC.slice();
-      KAIJIANG_BATTLE_RESULT.forEach(function(w, i) { if (w) occ[i] = w; });
-    } else occ = KAIJIANG_PREVIEW_OCC.slice();
-  } else if (phase === 'settlement') occ = SETTLEMENT_RESULT.slice();
-  else if (phase === 'battle') {
-    occ = BATTLE_OCCUPATION.slice();
-    BATTLE_RESULT.forEach(function(w, i) { if (w) occ[i] = w; });
-  } else occ = PREVIEW_OCCUPATION.slice();
-  var flicker = (phase === 'battle' && !isKaijiangStage) ? BATTLE_FLICKER_IDX.filter(function(i) { return !BATTLE_RESULT[i]; }) : [];
+  var occ = (phase === 'battle') ? BATTLE_OCCUPATION : PREVIEW_OCCUPATION;
+  var flicker = (phase === 'battle') ? BATTLE_FLICKER_IDX : [];
   var isFenghuo = (typeof seasonState !== 'undefined' && seasonState.stage === 'fenghuo');
   // 主屏地图标题随阶段切换
   var title = document.getElementById('main-map-title');
@@ -5943,22 +5449,12 @@ function renderMainMap(phase) {
     el.style.left = c.left + '%';
     el.style.top  = c.top  + '%';
     el.textContent = c.short;
-    el.title = (isFenghuo ? '烽火都城 · ' : '都城 · ') + c.name + (isFenghuo ? '（烽火期 · 国家积分增幅由数值配置）' : '');
-    // ✓ 标识：该都城已被任意一方打下（结算期=全部，战斗期=已被攻下的）
-    var wonBy = getCityWonBy(i, phase);
-    var prevOwn = getCityPrevOwn(i);
-    if (wonBy) {
-      var check = document.createElement('span');
-      check.className = 'mm-city-check';
-      var isUnclaimed = (wonBy === MY_NATION && wonBy !== prevOwn && !getCityClaimed(i, phase));
-      // 已结束的都城显示打勾；我方未领奖城池显示元宝气泡（提示「可点击领奖」）
-      check.textContent = isUnclaimed ? '元' : '✓';
-      el.appendChild(check);
-      if (isUnclaimed) el.classList.add('unclaimed-mine');
-    }
+    el.title = (isFenghuo ? '烽火都城 · ' : '点击进入 SLG 大地图 · ') + c.name + (isFenghuo ? '（积分 ×3）' : '');
     el.addEventListener('click', function(ev) {
       ev.stopPropagation();
-      openCapitalModal(i);
+      if (typeof showToast === 'function') {
+        showToast((isFenghuo ? '跳转至 SLG 大地图 · 烽火都城 · ' : '跳转至 SLG 大地图 · ') + c.name);
+      }
     });
     var lab = document.createElement('span');
     lab.className = 'mm-city-label';
@@ -5966,242 +5462,6 @@ function renderMainMap(phase) {
     el.appendChild(lab);
     stage.appendChild(el);
   });
-}
-
-/* ─── 都城奖励弹窗：根据阶段+归属动态渲染 ─── */
-function openCapitalModal(idx) {
-  capitalModalCityIdx = idx;
-  renderCapitalModal();
-  var ov = document.getElementById('modal-capital');
-  if (ov) ov.classList.add('active');
-}
-/* 公共：渲染一行 元宝×N */
-function yuanbaoRowHtml(n, big) {
-  var sizeNum = big ? '28px' : '22px';
-  return '<div class="cap-yuanbao-row">' +
-    '<div class="cap-loot-icon">元</div>' +
-    '<span class="cap-loot-x">×</span>' +
-    '<span class="cap-loot-num" style="font-size:' + sizeNum + '">' + n.toLocaleString() + '</span>' +
-  '</div>';
-}
-/* 取该都城已被打下时归属变更文案：x年Y, A国防守???成功 / x年Y, B国攻占了A国的??? */
-function getCityChangeText(idx, wonBy) {
-  if (!wonBy) return '';
-  var prevOwn = getCityPrevOwn(idx);
-  var ys = (typeof dayToYearSeason === 'function' && typeof seasonState !== 'undefined')
-    ? dayToYearSeason(seasonState.day)
-    : '一年·春';
-  var cityName = MAIN_MAP_CITIES[idx].name;
-  if (prevOwn === 'neutral') {
-    return ys + '，<b>' + NATION_NAME_CN[wonBy] + '</b>攻占了中立都城 <b>' + cityName + '</b>';
-  }
-  if (wonBy === prevOwn) {
-    return ys + '，<b>' + NATION_NAME_CN[wonBy] + '</b>防守 <b>' + cityName + '</b> 成功';
-  }
-  return ys + '，<b>' + NATION_NAME_CN[wonBy] + '</b>攻占了 <b>' + NATION_NAME_CN[prevOwn] + '</b> 的 <b>' + cityName + '</b>';
-}
-
-function renderCapitalModal() {
-  var idx = capitalModalCityIdx;
-  if (idx < 0 || idx >= MAIN_MAP_CITIES.length) return;
-  var city = MAIN_MAP_CITIES[idx];
-  var phase = demoState.phase;
-  var loot = CITY_LOOT_GOLD[idx];
-  var wonBy = getCityWonBy(idx, phase);
-  var claimed = getCityClaimed(idx, phase);
-  var isFenghuo = (typeof seasonState !== 'undefined' && seasonState.stage === 'fenghuo');
-  var prevOwn = getCityPrevOwn(idx);
-
-  var titleEl = document.getElementById('cap-modal-title');
-  if (titleEl) titleEl.textContent = (isFenghuo ? '烽火 · ' : '') + city.name;
-
-  var body = document.getElementById('cap-modal-body');
-  var footer = document.getElementById('cap-modal-footer');
-  if (!body || !footer) return;
-  body.innerHTML = '';
-
-  // 头部：城池图标 + 名字 + 当前归属（仅国名，不显示阶段）+ 右侧状态徽章
-  var headOwn = wonBy || prevOwn;
-  var statusBadge;
-  if (phase === 'preview' || !wonBy) {
-    statusBadge = (phase === 'preview')
-      ? '<span class="cap-status-badge fighting" style="animation:none;background:linear-gradient(180deg,#9b8a4a,#5a4a18);">未开战</span>'
-      : '<span class="cap-status-badge fighting">战斗进行中</span>';
-  } else {
-    statusBadge = '<span class="cap-status-badge ended">战斗结束</span>';
-  }
-  var headHtml = '<div class="cap-city-head">' +
-    '<div class="cap-city-icon own-' + headOwn + '">' + city.short + '</div>' +
-    '<div class="cap-city-meta">' +
-      '<div class="cap-city-name">' + city.name + '</div>' +
-      '<div class="cap-city-sub">' + (NATION_NAME_CN[headOwn] || '无主') + '</div>' +
-    '</div>' +
-    statusBadge +
-  '</div>';
-  body.insertAdjacentHTML('beforeend', headHtml);
-
-  // 战斗结束后，紧接 head 单独一行：归属变更信息
-  if (wonBy) {
-    body.insertAdjacentHTML('beforeend',
-      '<div class="cap-change-row">' + getCityChangeText(idx, wonBy) + '</div>');
-  }
-
-  // ───── 已被打下（战斗期或结算期，wonBy 已定）─────
-  if (wonBy) {
-    // 守城成功仅可能出现在结算期（占领国需持续防守满 2 小时）；战斗期不进入防守分支
-    var isDefend = (wonBy === prevOwn) && (phase === 'settlement');
-    if (isDefend) {
-      body.insertAdjacentHTML('beforeend',
-        '<div class="cap-loot-row is-result">' +
-          '<div class="cap-loot-label">' +
-            (wonBy === MY_NATION ? '本方防守成功，国库收入：' : NATION_NAME_CN[wonBy] + '防守成功，国库收入：') +
-          '</div>' +
-          yuanbaoRowHtml(loot, true) +
-        '</div>');
-      // 防守成功无玩家提示（不重复说明）
-    } else {
-      body.insertAdjacentHTML('beforeend',
-        '<div class="cap-loot-row is-result">' +
-          '<div class="cap-loot-label">' +
-            (wonBy === MY_NATION ? '本国已攻占，掠夺元宝：' : (NATION_NAME_CN[wonBy] + '已攻占，掠夺元宝：')) +
-          '</div>' +
-          yuanbaoRowHtml(loot, true) +
-        '</div>');
-      if (wonBy === MY_NATION) {
-        var myReward = getMyCapitalReward(idx);
-        if (claimed) {
-          // 已领：灰底"已领取"，可点击查看本国杀敌积分排行
-          body.insertAdjacentHTML('beforeend',
-            '<div class="cap-reward-box claimed" onclick="openModal(\'modal-nation-kill\')">' +
-              '<div class="cap-reward-box-title">已领取</div>' +
-              yuanbaoRowHtml(myReward, false) +
-              '<div class="cap-reward-box-arrow">›</div>' +
-            '</div>');
-        } else {
-          // 未领：闪烁"点击领取"，点击直接领奖
-          body.insertAdjacentHTML('beforeend',
-            '<div class="cap-reward-box flashing" onclick="claimCapitalReward(' + idx + ')">' +
-              '<div class="cap-reward-box-title">点击领取 · 个人可分得（按本国杀敌积分占比）</div>' +
-              yuanbaoRowHtml(myReward, false) +
-            '</div>');
-        }
-      } else {
-        body.insertAdjacentHTML('beforeend',
-          '<div class="cap-enemy-tip">' + NATION_NAME_CN[wonBy] + '玩家可分红元宝奖励</div>');
-      }
-    }
-    // 底部按钮始终是"前往都城"
-    footer.style.display = '';
-    var btn1 = document.getElementById('cap-go-btn');
-    btn1.className = 'cap-go-btn'; btn1.textContent = '前往都城';
-    return;
-  }
-
-  // ───── 未决（准备期 或 战斗期未攻下）─────
-  var isOwnSidePreview = (prevOwn === MY_NATION);
-  if (isOwnSidePreview) {
-    body.insertAdjacentHTML('beforeend',
-      '<div class="cap-loot-row">' +
-        '<div class="cap-loot-label">本方都城 · 防守成功后将存入国库</div>' +
-        yuanbaoRowHtml(loot, true) +
-      '</div>');
-  } else {
-    body.insertAdjacentHTML('beforeend',
-      '<div class="cap-loot-row">' +
-        '<div class="cap-loot-label">可掠夺元宝</div>' +
-        yuanbaoRowHtml(loot, true) +
-      '</div>');
-  }
-
-  if (phase === 'battle' && !isOwnSidePreview) {
-    var myReward2 = getMyCapitalReward(idx);
-    body.insertAdjacentHTML('beforeend',
-      '<div class="cap-reward-box" onclick="openModal(\'modal-nation-kill\')">' +
-        '<div class="cap-reward-box-title">攻下都城后可获得</div>' +
-        yuanbaoRowHtml(myReward2, false) +
-        '<div class="cap-reward-box-arrow">›</div>' +
-      '</div>');
-  } else {
-    body.insertAdjacentHTML('beforeend',
-      '<div class="cap-rule-text">' +
-        (isOwnSidePreview
-          ? '若被敌国攻下，敌方玩家将按其国家内的<b>杀敌积分占比</b>分配元宝奖励'
-          : '攻下都城后，根据<b>本国玩家</b>的杀敌积分占比分配元宝奖励') +
-      '</div>');
-  }
-
-  footer.style.display = '';
-  var btn2 = document.getElementById('cap-go-btn');
-  btn2.className = 'cap-go-btn'; btn2.textContent = '前往都城';
-}
-
-/* 点击闪烁的奖励框 → 直接领奖（三个阶段均适用） */
-function claimCapitalReward(idx) {
-  if (idx == null) idx = capitalModalCityIdx;
-  if (idx < 0) return;
-  var isKj = (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang');
-  if (demoState.phase === 'settlement') {
-    if (isKj) KAIJIANG_SETTLEMENT_CLAIMED[idx] = true;
-    else SETTLEMENT_CLAIMED[idx] = true;
-  } else if (demoState.phase === 'battle') {
-    if (isKj) KAIJIANG_BATTLE_CLAIMED[idx] = true;
-    else { var s = getBattleClaimedSet(); s[idx] = true; }
-  }
-  if (typeof showToast === 'function') {
-    showToast('已领取 元宝×' + getMyCapitalReward(idx));
-  }
-  renderCapitalModal();
-  renderMainMap(demoState.phase);
-}
-
-function onCapitalFooterClick() {
-  // 始终是"前往都城" → 跳转 SLG 大地图
-  var idx = capitalModalCityIdx;
-  if (idx < 0) return;
-  closeModal('modal-capital');
-  if (typeof showToast === 'function') {
-    showToast('跳转至 SLG 大地图 · ' + MAIN_MAP_CITIES[idx].name);
-  }
-}
-
-/* ─── 本国杀敌积分弹窗（无分页 + 底部 sticky 自己） ─── */
-function renderNationKillModal() {
-  var listEl = document.getElementById('nation-kill-list');
-  var selfBar = document.getElementById('nk-self-bar');
-  if (!listEl) return;
-  var total = getNationTotalKill();
-  var sorted = NATION_KILL_RANK.slice().sort(function(a, b) { return b.score - a.score; });
-  listEl.innerHTML = sorted.map(function(p, i) {
-    var rank = i + 1;
-    var rankCls = (rank <= 3) ? ' rank-' + rank : '';
-    var selfCls = p.self ? ' self' : '';
-    var pct = ((p.score / total) * 100).toFixed(2) + '%';
-    var numStyle = (rank > 3) ? ' style="color:#aaa;"' : '';
-    return '<div class="rank-item' + rankCls + selfCls + '">' +
-      '<div class="rank-num"' + numStyle + '>' + rank + '</div>' +
-      '<div class="rank-avatar">' + p.avatar + '</div>' +
-      '<div class="rank-info">' +
-        '<div class="rank-name">' + p.name + (p.self ? '（我）' : '') + '</div>' +
-        '<div class="rank-score">杀敌积分：' + p.score.toLocaleString() + '</div>' +
-      '</div>' +
-      '<div class="rank-pct">' + pct + '</div>' +
-    '</div>';
-  }).join('');
-  // 底部 sticky 自己排行（仅显示积分+占比，元宝因每城产出不同不在这里展示）
-  if (selfBar) {
-    var meIdx = -1;
-    sorted.forEach(function(p, i) { if (p.self) meIdx = i; });
-    var me = sorted[meIdx] || NATION_KILL_RANK.find(function(p) { return p.self; });
-    var myPct = ((me.score / total) * 100).toFixed(2) + '%';
-    selfBar.innerHTML =
-      '<div class="rank-num">' + (meIdx + 1) + '</div>' +
-      '<div class="rank-avatar">' + me.avatar + '</div>' +
-      '<div class="rank-info">' +
-        '<div class="rank-name">我</div>' +
-        '<div class="rank-score">杀敌积分：' + me.score.toLocaleString() + '</div>' +
-      '</div>' +
-      '<div class="rank-pct">' + myPct + '</div>';
-  }
 }
 
 function renderRewardCards() {
@@ -6487,14 +5747,12 @@ function reopenSelectedChest() {
   cvOpenAgain();
 }
 
-/* 帮助弹窗 */
+/* ─── 帮助弹窗 ─── */
 function refreshHelpModalForStage() {
-  var stage = (typeof seasonState !== 'undefined') ? seasonState.stage : 'gongcheng';
-  var isFh = (stage === 'fenghuo');
-  var isKj = (stage === 'kaijiang');
+  var isFh = (typeof seasonState !== 'undefined' && seasonState.stage === 'fenghuo');
   var titleEl = document.getElementById('info-modal-title');
   var tabBtn  = document.getElementById('info-tab-btn-overview');
-  var label   = isFh ? '烽火连城' : (isKj ? '开疆拓土' : '攻城掠地');
+  var label   = isFh ? '烽火连城' : '攻城掠地';
   if (titleEl) titleEl.textContent = label;
   if (tabBtn)  tabBtn.textContent  = label;
   var mul = isFh ? 3 : 1;
@@ -6507,25 +5765,13 @@ function refreshHelpModalForStage() {
   if (c) c.textContent = fmt(8000 * mul);
   var note = document.getElementById('info-fenghuo-note');
   if (note) note.style.display = isFh ? '' : 'none';
-  // 开疆拓土：仅保留“攻占都城”一个 tab，其余隐藏
-  var tabsBox = document.querySelector('.info-modal-tabs');
-  if (tabsBox) {
-    var btns = tabsBox.querySelectorAll('.info-modal-tab');
-    btns.forEach(function(btn) {
-      var key = btn.getAttribute('data-info-tab');
-      btn.style.display = (isKj && key !== 'capital') ? 'none' : '';
-    });
-  }
 }
 
 function showHelpModal(tab) {
   if (refs.helpModalOverlay) refs.helpModalOverlay.classList.add('active');
   refreshHelpModalForStage();
-  // 开疆拓土：强制 tab 为"攻占都城"（其它 tab 在该阶段隐藏）
-  var stage = (typeof seasonState !== 'undefined') ? seasonState.stage : 'gongcheng';
-  var t = (stage === 'kaijiang') ? 'capital' : (tab || 'overview');
-  switchInfoTab(t);
-  setActiveSceneChip('help-' + t);
+  switchInfoTab(tab || 'overview');
+  setActiveSceneChip('help-' + (tab || 'overview'));
 }
 
 function closeHelpModal() {
@@ -6753,6 +5999,7 @@ function doQualityCharge() {
     demoState.chestState = 'quality-charged';
     demoState.animating = false;
     renderChestState();
+    showToast(QUALITY_TEXT[QUALITY_ORDER[demoState.qualityIndex]] + '宝箱品质已注入');
   });
 }
 
@@ -7185,15 +6432,13 @@ if (document.readyState === 'loading') {
 /* —— 赛季拖拽条：30 天 · 阶段映射（idle / gongcheng / dongzhuo / fenghuo） —— */
 var seasonState = { day: 1, stage: 'idle' };
 function dayToStage(d) {
-  if (d <= 1) return 'idle';
-  if (d <= 4) return 'kaijiang';   // D2–D4 开疆拓土（仅都城元宝奖励，无宝箱体系）
-  if (d <= 13) return 'gongcheng'; // D5–D13 攻城掠地
-  return 'fenghuo';                // D14–D30 烽火连城
+  if (d <= 3) return 'idle';
+  if (d <= 13) return 'gongcheng';
+  return 'fenghuo'; // D14 起（董卓之乱当日同时开启烽火连城）
 }
 function stageMeta(stage) {
   return ({
     idle:      { title: '攻城掠地', cls: 'stage-idle' },
-    kaijiang:  { title: '开疆拓土', cls: 'stage-kaijiang' },
     gongcheng: { title: '攻城掠地', cls: 'stage-gongcheng' },
     fenghuo:   { title: '烽火连城', cls: 'stage-fenghuo' }
   })[stage] || { title: '攻城掠地', cls: 'stage-gongcheng' };
@@ -7212,7 +6457,7 @@ function setSeasonDay(day) {
   seasonState.stage = newStage;
   var meta = stageMeta(newStage);
   // 更新 body 阶段类
-  ['stage-idle','stage-kaijiang','stage-gongcheng','stage-fenghuo'].forEach(function(c) {
+  ['stage-idle','stage-gongcheng','stage-fenghuo'].forEach(function(c) {
     document.body.classList.remove(c);
   });
   document.body.classList.add(meta.cls);
