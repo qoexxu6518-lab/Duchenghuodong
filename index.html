@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>攻城掠地 / 烽火连城 SLG 活动 · 交互文档 v0.6</title>
+<title>都城SLG活动 · 交互文档 v0.6</title>
 <style>
 /* ═══════════════════════════════ 基础重置 ═══════════════════════════════ */
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -407,7 +407,8 @@ body {
 }
 .main-stage::-webkit-scrollbar { display: none; }
 body.phase-preview .main-stage,
-body.phase-battle  .main-stage { display: flex; }
+body.phase-battle  .main-stage,
+body.phase-settlement .main-stage { display: flex; }
 
 /* 准备期 / 战斗中 隐藏宝箱与状态条；reward-cards-row 在战斗中复用（与结算期一致样式） */
 body.phase-preview .reward-cards-row,
@@ -426,9 +427,14 @@ body.phase-battle  #vault-goto-bar { display: none !important; }
 body.phase-battle .main-stage { bottom: 320px; }
 body.phase-battle .reward-cards-row { z-index: 10; }
 
-/* 领奖期：宝箱区下移并缩小，与下方卡片在垂直空间中"相向靠拢" */
-body.phase-settlement .chest-area { top: 30%; height: 210px; }
-body.phase-settlement .chest-state-tag { bottom: auto; top: 320px; }
+/* 领奖期：地图置顶 + 积分卡居中 + 宝箱置底（玩家可在同屏领取都城元宝与总宝箱奖励） */
+body.phase-settlement .main-stage  { bottom: 460px; }
+body.phase-settlement .main-brief-rules { display: none; }
+body.phase-settlement .reward-cards-row { bottom: 250px; }
+body.phase-settlement .chest-area  { top: auto; bottom: 56px; height: 180px; transform: translate(-50%, 0) scale(0.66); transform-origin: center bottom; }
+body.phase-settlement .chest-state-tag { display: none; }
+body.phase-settlement .chest-click-ring { bottom: 200px !important; }
+body.phase-settlement .chest-tap-label  { bottom: 168px !important; }
 
 /* 准备期：main-stage 占满（无奖励卡） */
 body.phase-preview .main-stage { bottom: 70px; }
@@ -485,9 +491,83 @@ body.phase-preview .main-brief-rules { display: block; }
 .mm-city { cursor: pointer; }
 .mm-city:hover { transform: translate(-50%, -50%) scale(1.15); box-shadow: 0 0 12px rgba(255,236,140,0.9), 0 2px 4px rgba(0,0,0,0.3); }
 .mm-city.flicker { animation: mm-city-flicker 1.6s ease-in-out infinite; }
+.mm-city.flicker::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: -18px;
+  width: 18px; height: 24px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 45% 45%;
+  background:
+    radial-gradient(circle at 50% 74%, rgba(255,246,150,0.96) 0 18%, rgba(255,170,42,0.92) 19% 42%, rgba(226,61,24,0.82) 43% 68%, rgba(226,61,24,0) 69%),
+    radial-gradient(circle at 34% 46%, rgba(255,196,46,0.92) 0 22%, rgba(255,105,32,0.78) 23% 56%, rgba(255,105,32,0) 57%);
+  filter: drop-shadow(0 0 7px rgba(255,100,26,0.95));
+  pointer-events: none;
+  z-index: 4;
+  animation: mm-city-fire 0.62s ease-in-out infinite alternate;
+}
 @keyframes mm-city-flicker {
   0%,100% { box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
   50%     { box-shadow: 0 0 14px rgba(255,236,140,0.85), 0 2px 4px rgba(0,0,0,0.3); }
+}
+@keyframes mm-city-fire {
+  0%   { transform: translateX(-50%) translateY(1px) scale(0.9) rotate(-4deg); opacity: 0.82; }
+  100% { transform: translateX(-50%) translateY(-2px) scale(1.14) rotate(5deg); opacity: 1; }
+}
+/* 战斗已结束的都城：右上角打勾（明显） */
+.mm-city-check {
+  position: absolute;
+  top: -8px; right: -8px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #5fcf83 0%, #1f6a3a 100%);
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.55);
+  pointer-events: none;
+  z-index: 3;
+}
+/* 我方刚打下来、奖励未领：金色脉冲 + 缩放 */
+.mm-city.unclaimed-mine {
+  animation: mm-city-unclaimed 0.9s ease-in-out infinite;
+  z-index: 4;
+}
+@keyframes mm-city-unclaimed {
+  0%,100% { transform: translate(-50%, -50%) scale(1);    box-shadow: 0 0 6px rgba(255,210,100,0.5), 0 2px 4px rgba(0,0,0,0.3); }
+  50%     { transform: translate(-50%, -50%) scale(1.22); box-shadow: 0 0 22px rgba(255,210,100,1), 0 0 36px rgba(255,180,40,0.85), 0 2px 4px rgba(0,0,0,0.3); }
+}
+/* 我方未领奖城池：把右上角的打勾换成「元宝气泡」 */
+.mm-city.unclaimed-mine .mm-city-check {
+  top: -14px; right: -14px;
+  width: 22px; height: 22px;
+  background: radial-gradient(circle at 50% 32%, #ffe089 0%, #f1bf52 50%, #c98a25 100%);
+  border: 2px solid #fff;
+  color: #4a2604;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 18px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.55), inset 0 -3px 4px rgba(120,68,8,0.35), 0 0 8px rgba(255,210,100,0.85);
+  animation: mm-city-bubble-bob 1.3s ease-in-out infinite;
+}
+.mm-city.unclaimed-mine .mm-city-check::before {
+  /* 气泡尾巴：指向城池（左下方向） */
+  content: '';
+  position: absolute;
+  left: -2px; bottom: -3px;
+  width: 8px; height: 8px;
+  background: radial-gradient(circle at 50% 32%, #f1bf52 0%, #c98a25 100%);
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(45deg);
+  z-index: -1;
+}
+@keyframes mm-city-bubble-bob {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-2px); }
 }
 .mm-city-label {
   position: absolute;
@@ -505,6 +585,8 @@ body.phase-preview .main-brief-rules { display: block; }
   display: flex; justify-content: space-around;
   margin-top: 6px;
   font-size: 10.5px; color: #4a2818;
+  flex-wrap: wrap;
+  gap: 4px 8px;
 }
 .main-map-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .mml-dot {
@@ -515,28 +597,29 @@ body.phase-preview .main-brief-rules { display: block; }
 .mml-dot.mml-shu { background: #2c8a45; }
 .mml-dot.mml-wu  { background: #2c5ec0; }
 .mml-dot.mml-neutral { background: #d8c890; }
+.mml-status { font-size: 10px; color: rgba(74,40,24,0.82); font-weight: 700; }
 
 /* —— 玩法简介（准备期） —— */
 .main-brief-rules {
   background: rgba(7,16,29,0.6);
   border: 1px solid rgba(200,168,78,0.4);
   border-radius: 8px;
-  padding: 10px 12px;
+  padding: 8px 10px;
 }
 .mbr-title {
   color: #ffd870; font-size: 12px; font-weight: 900; letter-spacing: 2px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   border-left: 3px solid #c8a84e; padding-left: 8px;
 }
 .mbr-row {
   display: flex; gap: 10px; align-items: flex-start;
-  padding: 6px 0;
+  padding: 4px 0;
   border-bottom: 1px dashed rgba(200,168,78,0.18);
 }
 .mbr-row:last-of-type { border-bottom: none; }
-.mbr-icon { font-size: 22px; flex-shrink: 0; }
+.mbr-icon { font-size: 20px; flex-shrink: 0; }
 .mbr-text {
-  color: #f6e7c0; font-size: 11.5px; line-height: 1.6;
+  color: #f6e7c0; font-size: 11px; line-height: 1.45;
 }
 .mbr-text b { color: #ffd870; }
 .mbr-tap-hint {
@@ -719,6 +802,348 @@ body.phase-preview .main-brief-rules { display: block; }
 .rank-info { flex: 1; min-width: 0; }
 .rank-name { font-size: 13px; font-weight: bold; color: #2c1e08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rank-score { font-size: 11px; color: #8b6914; margin-top: 2px; }
+.rank-pct {
+  font-size: 13px; font-weight: 900; color: #b03a18;
+  margin-left: 8px; flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fff2c4, #ffd470);
+  padding: 3px 8px; border-radius: 8px;
+  border: 1px solid rgba(140,80,8,0.4);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.rank-item.self .rank-pct { background: linear-gradient(180deg, #ffe9a8, #ffbe48); }
+
+/* 本国杀敌积分弹窗 · 底部 sticky 自己排行 */
+.modal-panel.with-self-bar { position: relative; }
+.modal-panel.with-self-bar .modal-body { padding-bottom: 78px; }
+.nk-self-bar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 8px 12px 10px;
+  background: linear-gradient(180deg, rgba(45,30,12,0.96), rgba(28,18,8,1));
+  border-top: 2px solid #c8a84e;
+  box-shadow: 0 -6px 14px rgba(0,0,0,0.4);
+  display: flex; align-items: center; gap: 10px;
+}
+.nk-self-bar .rank-num    { width: 26px; height: 26px; background: #ffd700; color: #5a2400; }
+.nk-self-bar .rank-avatar { width: 32px; height: 32px; font-size: 18px; background: #6b4e10; }
+.nk-self-bar .rank-info   { flex: 1; min-width: 0; color: #fff8e0; }
+.nk-self-bar .rank-name   { font-size: 12px; color: #fff8e0; }
+.nk-self-bar .rank-score  { font-size: 11px; color: rgba(255,232,180,0.78); }
+.nk-self-bar .rank-pct    { background: linear-gradient(180deg, #ffe9a8, #ffbe48); }
+.nk-self-bar .nk-self-reward {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 900; color: #ffd070;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+}
+.nk-self-bar .nk-self-reward .cap-loot-icon { width: 22px; height: 22px; font-size: 11px; }
+
+/* ═══ 都城奖励弹窗 ═══ */
+#modal-capital .modal-panel { height: 550px; }
+.cap-modal-body { padding: 10px 14px; flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.cap-city-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px;
+  background: linear-gradient(180deg, #fff8e2 0%, #f0e0b0 100%);
+  border-radius: 12px;
+  border: 1.5px solid rgba(140,80,8,0.4);
+}
+.cap-city-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #efe6c4 0%, #b8a875 100%);
+  border: 2px solid rgba(80,40,4,0.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 900; color: #4a2818;
+  flex-shrink: 0;
+  box-shadow: inset 0 -3px 6px rgba(80,40,4,0.25);
+}
+.cap-city-icon.own-wei { background: linear-gradient(180deg, #f4a59a 0%, #b8453a 100%); color: #fff; border-color: #6a1812; }
+.cap-city-icon.own-shu { background: linear-gradient(180deg, #9adba8 0%, #2c8a45 100%); color: #fff; border-color: #144818; }
+.cap-city-icon.own-wu  { background: linear-gradient(180deg, #9ab8e2 0%, #2c5ec0 100%); color: #fff; border-color: #112a72; }
+.cap-city-meta { flex: 1; min-width: 0; }
+.cap-city-name { font-size: 16px; font-weight: 900; color: #3d2008; }
+.cap-city-sub  { font-size: 11px; color: #6e4a18; margin-top: 3px; }
+
+.cap-loot-row {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  flex-wrap: wrap;
+  padding: 9px 10px;
+  background: linear-gradient(180deg, rgba(255,236,170,0.85), rgba(248,212,120,0.85));
+  border-radius: 12px;
+  border: 1.5px dashed rgba(140,80,8,0.55);
+}
+.cap-loot-row.is-result {
+  background: linear-gradient(180deg, rgba(255,236,170,0.95), rgba(255,205,90,0.95));
+  border-style: solid;
+}
+.cap-loot-icon {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #ffe089 0%, #f1bf52 50%, #c98a25 100%);
+  border: 2px solid rgba(80,40,4,0.55);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 900; color: #4a2604;
+  box-shadow: inset 0 -4px 6px rgba(120,68,8,0.3), 0 2px 4px rgba(0,0,0,0.15);
+  flex-shrink: 0;
+}
+.cap-loot-x { font-size: 22px; font-weight: 900; color: #6a3805; line-height: 1; }
+.cap-loot-num { font-size: 28px; font-weight: 900; color: #b03a18; font-variant-numeric: tabular-nums; line-height: 1; }
+.cap-loot-label { font-size: 12px; color: #6a3805; text-align: center; flex-basis: 100%; }
+
+.cap-resource-grid {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.cap-resource-grid.big { gap: 6px; }
+.cap-resource-item {
+  position: relative;
+  width: 70px;
+  min-height: 68px;
+  padding: 7px 5px 18px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(92,52,10,0.55);
+  background: linear-gradient(180deg, #fff5cf 0%, #e6b85a 100%);
+  box-shadow: inset 0 -4px 8px rgba(120,68,8,0.20), 0 2px 4px rgba(0,0,0,0.14);
+  text-align: center;
+  overflow: hidden;
+}
+.cap-resource-grid.big .cap-resource-item { width: 74px; min-height: 72px; padding-top: 8px; }
+.cap-resource-item::after {
+  content: "";
+  position: absolute;
+  left: 8px; right: 8px; top: 5px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.28);
+}
+.cap-resource-icon {
+  position: relative; z-index: 1;
+  width: 34px; height: 34px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 900; color: #4a2604;
+  border: 2px solid rgba(80,40,4,0.45);
+  box-shadow: inset 0 -3px 5px rgba(80,40,4,0.20);
+}
+.cap-resource-grid.big .cap-resource-icon { width: 38px; height: 38px; font-size: 18px; }
+.cap-resource-name {
+  position: relative; z-index: 1;
+  font-size: 11px; font-weight: 900; color: #5a3008;
+}
+.cap-resource-count {
+  position: absolute;
+  right: 5px; bottom: 4px;
+  max-width: 68px;
+  font-size: 12px; font-weight: 900; color: #fff8df;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(60,20,0,0.75);
+  white-space: nowrap;
+}
+.cap-resource-grid.big .cap-resource-count { font-size: 13px; }
+.cap-res-yuanbao .cap-resource-icon { background: radial-gradient(circle at 50% 32%, #ffe089 0%, #f1bf52 55%, #c98a25 100%); }
+.cap-res-grain { background: linear-gradient(180deg, #fff0bb 0%, #c88c38 100%); }
+.cap-res-grain .cap-resource-icon { background: radial-gradient(circle at 50% 32%, #ffe9a4 0%, #d8a04a 58%, #9a5d22 100%); }
+.cap-res-silver { background: linear-gradient(180deg, #f1f4ff 0%, #9da9c0 100%); }
+.cap-res-silver .cap-resource-icon { background: radial-gradient(circle at 50% 32%, #ffffff 0%, #c8d0dd 58%, #7a8597 100%); }
+
+.cap-rule-text {
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.55);
+  border-radius: 10px;
+  font-size: 12px; line-height: 1.55; color: #4a2818;
+  text-align: center;
+  border: 1px solid rgba(140,80,8,0.25);
+}
+
+/* 战斗期/已结算的奖励框（可点击 → 本国杀敌积分） */
+.cap-reward-box {
+  position: relative;
+  padding: 9px;
+  background: linear-gradient(180deg, rgba(255,236,170,0.85), rgba(248,212,120,0.85));
+  border-radius: 12px;
+  border: 1.5px solid rgba(140,80,8,0.55);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  text-align: center;
+}
+.cap-reward-box:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
+.cap-reward-box-title { font-size: 12px; color: #6a3805; margin-bottom: 6px; }
+/* 可领奖励：温和高亮 + 轻度缩放呼吸 */
+.cap-reward-box.flashing {
+  background: linear-gradient(180deg, #fff2c4 0%, #ffd470 100%);
+  border: 2px solid #c8842a;
+  box-shadow: 0 2px 8px rgba(200,140,40,0.35);
+  animation: cap-reward-flash 1.6s ease-in-out infinite;
+}
+.cap-reward-box.flashing .cap-reward-box-title { color: #6a3805; font-weight: 700; }
+@keyframes cap-reward-flash {
+  0%,100% { transform: scale(1);    box-shadow: 0 2px 8px rgba(200,140,40,0.35); }
+  50%     { transform: scale(1.025); box-shadow: 0 2px 14px rgba(200,140,40,0.7); }
+}
+.cap-reward-box.claimed {
+  background: linear-gradient(180deg, #d8d8d8, #a8a8a8);
+  border-color: #6a6a6a;
+  cursor: pointer;
+  animation: none;
+}
+.cap-reward-box.claimed .cap-reward-box-title,
+.cap-reward-box.claimed .cap-loot-num,
+.cap-reward-box.claimed .cap-loot-x { color: #444; }
+.cap-reward-box.claimed .cap-resource-item { filter: grayscale(1); opacity: 0.72; }
+.cap-reward-box-arrow {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 16px; color: #6a3805; font-weight: 900;
+}
+
+/* 元宝展示行（icon ×N 单独成行） */
+.cap-yuanbao-row {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 6px;
+}
+.cap-yuanbao-row .cap-loot-icon { width: 36px; height: 36px; font-size: 16px; }
+.cap-yuanbao-row .cap-loot-num { font-size: 26px; }
+
+/* 城池状态徽章（在 head 右侧） */
+.cap-status-badge {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  border: 1.5px solid;
+  white-space: nowrap;
+}
+.cap-status-badge.fighting {
+  color: #fff;
+  background: linear-gradient(180deg, #ff6a3a, #b03018);
+  border-color: #6a1810;
+  animation: cap-status-pulse 1.4s ease-in-out infinite;
+}
+.cap-status-badge.ended {
+  color: #fff;
+  background: linear-gradient(180deg, #6e6e6e, #3a3a3a);
+  border-color: #1a1a1a;
+}
+@keyframes cap-status-pulse {
+  0%,100% { box-shadow: 0 0 6px rgba(255,80,20,0.4); }
+  50%     { box-shadow: 0 0 14px rgba(255,80,20,0.95); }
+}
+
+/* 归属变更信息（战斗结束后单独一行） */
+.cap-change-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(120,40,30,0.10);
+  border-left: 3px solid #b03a18;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #4a2818;
+  line-height: 1.5;
+}
+.cap-change-row b { color: #b03a18; }
+.cap-change-text { flex: 1; min-width: 0; }
+.cap-history-btn {
+  flex-shrink: 0;
+  width: 28px; height: 22px;
+  border: 1px solid rgba(120,60,10,0.38);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff4c8, #d9a84e);
+  color: #5a3008;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 18px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.16);
+}
+.cap-history-btn:hover { filter: brightness(1.06); }
+
+.cap-treasury-tip {
+  padding: 8px 10px;
+  background: rgba(255,255,255,0.62);
+  border: 1px solid rgba(140,80,8,0.25);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.5;
+  color: #6a3805;
+  text-align: center;
+}
+
+.cap-history-list { display: flex; flex-direction: column; gap: 8px; }
+.cap-history-item {
+  display: grid;
+  grid-template-columns: 58px 1fr 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(255,255,255,0.55);
+  border: 1px solid rgba(140,80,8,0.22);
+  border-radius: 10px;
+}
+.cap-history-time { font-size: 11px; font-weight: 900; color: #8b5a12; }
+.cap-history-text { font-size: 12px; line-height: 1.45; color: #4a2818; }
+.cap-history-text b { color: #b03a18; }
+.cap-history-nation {
+  justify-self: end;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  border: 2px solid rgba(80,40,4,0.45);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-weight: 900;
+  box-shadow: inset 0 -3px 6px rgba(0,0,0,0.18), 0 2px 5px rgba(0,0,0,0.18);
+}
+.cap-history-nation.own-wei { background: linear-gradient(180deg, #f4a59a 0%, #b8453a 100%); }
+.cap-history-nation.own-shu { background: linear-gradient(180deg, #9adba8 0%, #2c8a45 100%); }
+.cap-history-nation.own-wu  { background: linear-gradient(180deg, #9ab8e2 0%, #2c5ec0 100%); }
+.cap-history-nation span { font-size: 16px; line-height: 1; }
+.cap-history-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: #6a4a18;
+  background: rgba(255,255,255,0.5);
+  border-radius: 10px;
+}
+
+.cap-modal-footer {
+  padding: 9px 16px; flex-shrink: 0;
+  border-top: 1px solid rgba(140,80,8,0.25);
+  background: rgba(245,236,210,0.7);
+}
+.cap-go-btn {
+  width: 100%; padding: 10px;
+  border: none; border-radius: 10px;
+  background: linear-gradient(180deg, #c8a84e 0%, #8b6914 100%);
+  color: #fff; font-size: 14px; font-weight: 900;
+  letter-spacing: 1px; cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+}
+.cap-go-btn.claim {
+  background: linear-gradient(180deg, #d7f15f 0%, #88a430 100%);
+  color: #2c1808;
+  animation: cap-claim-pulse 1.3s ease-in-out infinite;
+}
+@keyframes cap-claim-pulse {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.04); }
+}
+.cap-go-btn.claimed {
+  background: linear-gradient(180deg, #ccc, #999);
+  color: #555; cursor: not-allowed;
+  animation: none;
+}
 
 /* ═══════════════════════════════ 奖励区间组件 ═══════════════════════════════ */
 .reward-row {
@@ -1001,6 +1426,127 @@ body.phase-preview .main-brief-rules { display: block; }
 }
 .doc-jump-btn:hover { background: rgba(200,168,78,0.12); }
 
+.doc-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.doc-jump-btn.doc-play-btn {
+  color: #7a3b00;
+  background: #fff7e3;
+  border-color: rgba(184,101,26,0.42);
+}
+.doc-jump-btn.doc-play-btn:hover { background: #ffeac0; }
+
+/* ─── 文档动效演示：都城活动 ─── */
+.main-map.demo-city-panel-in,
+.main-brief-rules.demo-city-panel-in,
+.reward-cards-row.demo-city-panel-in,
+.chest-area.demo-city-panel-in { animation: demo-city-panel-in 0.52s ease-out both; }
+.mm-city.demo-city-light { animation: demo-city-light 0.72s cubic-bezier(0.2,0.82,0.2,1) both; }
+.mm-city.demo-city-owner { animation: demo-city-owner 0.8s ease-out both; }
+.mm-city.demo-city-battle { animation: demo-city-battle 0.72s ease-in-out 2; }
+.mm-city.demo-city-capture { animation: demo-city-capture 0.9s ease-out both; }
+.mm-city.demo-city-enemy-capture { animation: demo-city-enemy-capture 0.85s ease-out both; }
+.mm-city.demo-city-press { animation: demo-city-press 0.24s ease-out both; }
+.activity-title.demo-city-title-sweep { animation: demo-city-title-sweep 1s ease-out both; }
+.reward-card.demo-city-card-pulse { animation: demo-city-card-pulse 0.9s ease-out both; }
+.rc-city-row.demo-city-row-scan,
+.rc-formula-row.demo-city-row-scan { animation: demo-city-row-scan 0.85s ease-out both; }
+.mm-city-check.demo-city-qty-pop,
+.rc-reward-qty.demo-city-qty-pop,
+.rc-side-total.demo-city-qty-pop,
+.rc-formula-result.demo-city-qty-pop { animation: demo-city-qty-pop 0.52s ease-out both; }
+.chest-wrapper.demo-city-chest-focus { animation: demo-city-chest-focus 1.3s ease-in-out 2; }
+.modal-overlay.demo-capital-pop .modal-panel { animation: demo-capital-pop 0.32s cubic-bezier(0.2,0.82,0.2,1) both; }
+.cap-reward-box.demo-capital-claim { animation: demo-capital-claim 0.75s ease-out both; }
+.demo-yuanbao-particle {
+  position: fixed;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #ffe089 0%, #f1bf52 50%, #c98a25 100%);
+  border: 2px solid #fff1b0;
+  color: #4a2604;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%) scale(1);
+  transition: transform 0.62s cubic-bezier(0.22,0.72,0.28,1), opacity 0.62s ease;
+  box-shadow: 0 0 12px rgba(255,210,90,0.95), inset 0 -3px 4px rgba(120,68,8,0.35);
+}
+
+@keyframes demo-city-panel-in {
+  0%   { transform: translateY(14px); opacity: 0; filter: brightness(0.92); }
+  100% { transform: translateY(0); opacity: 1; filter: brightness(1); }
+}
+@keyframes demo-city-light {
+  0%   { transform: translate(-50%,-50%) scale(0.72); opacity: 0; box-shadow: 0 0 0 rgba(255,220,110,0); }
+  60%  { transform: translate(-50%,-50%) scale(1.2); opacity: 1; box-shadow: 0 0 18px rgba(255,220,110,0.95), 0 0 28px rgba(255,180,40,0.68); }
+  100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+}
+@keyframes demo-city-owner {
+  0%   { box-shadow: 0 0 0 rgba(120,255,160,0); filter: brightness(1); }
+  45%  { box-shadow: 0 0 0 6px rgba(120,255,160,0.34), 0 0 18px rgba(120,255,160,0.85); filter: brightness(1.22); }
+  100% { box-shadow: 0 2px 4px rgba(0,0,0,0.3); filter: brightness(1); }
+}
+@keyframes demo-city-battle {
+  0%,100% { box-shadow: 0 0 8px rgba(255,80,40,0.4), 0 2px 4px rgba(0,0,0,0.3); border-color: #6a1812; }
+  50%     { box-shadow: 0 0 18px rgba(255,120,40,1), 0 0 30px rgba(255,50,20,0.65); border-color: #ffcc70; }
+}
+@keyframes demo-city-capture {
+  0%   { transform: translate(-50%,-50%) scale(1); filter: brightness(1); }
+  35%  { transform: translate(-50%,-50%) scale(1.32); filter: brightness(1.45); box-shadow: 0 0 28px rgba(255,220,110,1); }
+  70%  { transform: translate(-50%,-50%) scale(0.94); }
+  100% { transform: translate(-50%,-50%) scale(1); filter: brightness(1); }
+}
+@keyframes demo-city-enemy-capture {
+  0%   { transform: translate(-50%,-50%) scale(1); filter: brightness(1); }
+  38%  { transform: translate(-50%,-50%) scale(1.18); filter: brightness(1.18) saturate(1.25); box-shadow: 0 0 18px rgba(255,80,60,0.85), 0 0 28px rgba(160,30,20,0.55); }
+  100% { transform: translate(-50%,-50%) scale(1); filter: brightness(0.96); }
+}
+@keyframes demo-city-press {
+  0%   { transform: translate(-50%,-50%) scale(1); }
+  45%  { transform: translate(-50%,-50%) scale(0.86); }
+  100% { transform: translate(-50%,-50%) scale(1.08); }
+}
+@keyframes demo-city-title-sweep {
+  0%   { text-shadow: 0 0 0 rgba(255,220,120,0); filter: brightness(0.9); }
+  45%  { text-shadow: 0 0 10px rgba(255,220,120,1), 0 0 22px rgba(255,120,40,0.8); filter: brightness(1.32); }
+  100% { filter: brightness(1); }
+}
+@keyframes demo-city-card-pulse {
+  0%   { transform: translateY(8px); opacity: 0.76; box-shadow: none; }
+  45%  { transform: translateY(0) scale(1.025); opacity: 1; box-shadow: 0 0 18px rgba(200,168,78,0.48); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes demo-city-row-scan {
+  0%   { background: rgba(122,240,160,0); }
+  35%  { background: rgba(122,240,160,0.22); }
+  100% { background: rgba(122,240,160,0); }
+}
+@keyframes demo-city-qty-pop {
+  0%   { transform: scale(0.78); opacity: 0.35; }
+  55%  { transform: scale(1.24); opacity: 1; text-shadow: 0 0 12px rgba(255,220,100,0.9); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes demo-city-chest-focus {
+  0%,100% { filter: brightness(1); transform: scale(1); }
+  50%     { filter: brightness(1.28) drop-shadow(0 0 22px rgba(255,210,90,0.85)); transform: scale(1.05); }
+}
+@keyframes demo-capital-pop {
+  0%   { transform: scale(0.72); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes demo-capital-claim {
+  0%   { transform: scale(1); filter: brightness(1); }
+  45%  { transform: scale(1.06); filter: brightness(1.25); box-shadow: 0 0 18px rgba(255,210,90,0.85); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
 /* ═══ 时间进度条（手机框下，拖拽切换阶段）═══ */
 .season-scrubber {
   width: 390px;
@@ -1012,7 +1558,8 @@ body.phase-preview .main-brief-rules { display: block; }
   box-sizing: border-box;
   user-select: none;
 }
-.ss-track .ss-seg-idle      { background: linear-gradient(180deg, rgba(120,120,120,0.6), rgba(60,60,60,0.65)); border-top-left-radius:14px; border-bottom-left-radius:14px; color:#e0e0e0; }
+.ss-track .ss-seg-idle      { background: linear-gradient(180deg, rgba(120,120,120,0.6), rgba(60,60,60,0.65)); border-top-left-radius:14px; border-bottom-left-radius:14px; color:#e0e0e0; font-size:9px; }
+.ss-track .ss-seg-kaijiang  { background: linear-gradient(180deg, rgba(80,150,210,0.9), rgba(30,80,140,0.9)); color:#eaf4ff; }
 .ss-track .ss-seg-gongcheng { background: linear-gradient(180deg, rgba(80,140,90,0.85), rgba(40,90,55,0.85)); }
 .ss-track .ss-seg-dongzhuo  { background: linear-gradient(180deg, rgba(180,40,40,0.95), rgba(90,15,15,0.95)); font-size:9px; }
 .ss-track .ss-seg-fenghuo   { background: linear-gradient(180deg, rgba(255,140,40,0.9), rgba(180,60,10,0.95)); border-top-right-radius:14px; border-bottom-right-radius:14px; }
@@ -1056,7 +1603,7 @@ body.stage-fenghuo .mm-city-label::before { content: '烽火·'; }
 }
 /* 未开启：遮挡内容 */
 body.stage-idle .main-stage::after {
-  content: '赛季未开启 · 从第 4 天 20:00 开启《攻城掠地》';
+  content: '赛季未开启 · 从第 2 天 开启《开疆拓土》';
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
   background: rgba(0,0,0,0.78);
@@ -1064,6 +1611,27 @@ body.stage-idle .main-stage::after {
   text-shadow: 0 1px 4px rgba(0,0,0,0.8);
   z-index: 50; pointer-events: none;
 }
+
+/* ===== 开疆拓土（D2–D4）：无宝箱体系，只有攻占都城的国库奖励 ===== */
+body.stage-kaijiang .activity-title {
+  color: #8cd0ff;
+  text-shadow: 0 0 8px rgba(80,160,240,0.7), 0 0 16px rgba(40,110,200,0.5);
+}
+/* 隐藏宝箱相关的一切 UI（奖励卡、宝箱、状态标、引导环、vault 跳转条） */
+body.stage-kaijiang .reward-cards-row,
+body.stage-kaijiang .chest-area,
+body.stage-kaijiang .chest-state-tag,
+body.stage-kaijiang .chest-click-ring,
+body.stage-kaijiang .chest-tap-label,
+body.stage-kaijiang #vault-goto-bar { display: none !important; }
+/* 主舊占满全屏，不让出底部（不论处于哪个 phase）*/
+body.stage-kaijiang .main-stage { bottom: 70px !important; }
+/* 简要规则：开疆拓土期间常驻显示（只保留攻占都城那一行） */
+body.stage-kaijiang .main-brief-rules { display: block !important; }
+body.stage-kaijiang .main-brief-rules .mbr-title,
+body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-nation,
+body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-personal { display: none !important; }
+body.stage-kaijiang .main-brief-rules .mbr-row.mbr-row-capital { border-bottom: none !important; padding: 4px 0 !important; }
 
 /* ═══ 时间进度条（手机框下，拖拽切换阶段）═══ */
 .time-scrubber {
@@ -3439,19 +4007,26 @@ body.stage-idle .main-stage::after {
           <span><i class="mml-dot mml-shu"></i>蜀</span>
           <span><i class="mml-dot mml-wu"></i>吴</span>
           <span><i class="mml-dot mml-neutral"></i>无主</span>
+          <span class="mml-status">🔥战斗中</span>
+          <span class="mml-status">奖 可领</span>
+          <span class="mml-status">✓ 已完成</span>
         </div>
       </div>
 
-      <!-- 简要规则（仅准备期显示） -->
+      <!-- 简要规则（准备期显示；开疆拓土阶段常驻显示且仅保留「攻占都城」一行） -->
       <div class="main-brief-rules" id="main-brief-rules">
         <div class="mbr-title">玩法简介</div>
-        <div class="mbr-row">
+        <div class="mbr-row mbr-row-nation">
           <div class="mbr-icon">🏰</div>
-          <div class="mbr-text"><b>国家抢城</b>：每晚 20:00 开战，三国争夺 9 座都城；22:00 结算时，本国占领的都城积分越高 → 全国玩家获得的<b>宝箱品质</b>越高</div>
+          <div class="mbr-text"><b>国家抢城</b>：20:00-22:00，3个国家争夺9座都城，按本国占城积分决定每个人参与者的奖励宝箱品质</div>
         </div>
-        <div class="mbr-row">
+        <div class="mbr-row mbr-row-personal">
           <div class="mbr-icon">⚔️</div>
-          <div class="mbr-text"><b>个人拿分</b>：在都城内的杀敌与损兵换算成个人积分，积分高低决定三国名次 → 名次越靠前本场获得的<b>宝箱数量</b>越多</div>
+          <div class="mbr-text"><b>个人拿分</b>：活动开启时间内，杀敌或者损兵都会计入个人积分；个人积分的排名决定宝箱数量</div>
+        </div>
+        <div class="mbr-row mbr-row-capital">
+          <div class="mbr-icon">💰</div>
+          <div class="mbr-text"><b>攻占都城</b>：活动期间开放都城的抢夺，非中立都城按个人贡献分配资源；中立都城资源进入国库</div>
         </div>
       </div>
 
@@ -3555,7 +4130,7 @@ body.stage-idle .main-stage::after {
     <!-- 飞行动画层 -->
     <div id="orb-container" style="position:absolute;inset:0;pointer-events:none;z-index:60;overflow:hidden;"></div>
 
-    <!-- 攻城掠地 · 综合提示弹窗（含 3 个分页：攻城掠地 / 国家积分 / 个人积分） -->
+    <!-- 攻城掠地 · 综合提示弹窗（分页顺序：攻城掠地 / 个人积分 / 国家积分 / 攻占都城） -->
     <div class="help-modal-overlay" id="help-modal-overlay">
       <div class="info-modal-card">
         <div class="info-modal-header">
@@ -3564,8 +4139,9 @@ body.stage-idle .main-stage::after {
         </div>
         <div class="info-modal-tabs">
           <button class="info-modal-tab active" data-info-tab="overview" id="info-tab-btn-overview" onclick="switchInfoTab('overview')">攻城掠地</button>
-          <button class="info-modal-tab" data-info-tab="nation" onclick="switchInfoTab('nation')">国家积分</button>
           <button class="info-modal-tab" data-info-tab="personal" onclick="switchInfoTab('personal')">个人积分</button>
+          <button class="info-modal-tab" data-info-tab="nation" onclick="switchInfoTab('nation')">国家积分</button>
+          <button class="info-modal-tab" data-info-tab="capital" onclick="switchInfoTab('capital')">攻占都城</button>
         </div>
         <div class="info-modal-body">
 
@@ -3596,23 +4172,51 @@ body.stage-idle .main-stage::after {
             <div class="info-section">
               <h4>宝箱投放规则</h4>
               <div class="info-card-row">
+                <div class="info-card-icon">⚔️</div>
+                <div>
+                  <div class="info-card-name">个人积分 · 决定宝箱数量</div>
+                  <div class="info-card-desc">同一份个人积分也用于攻占都城资源的个人分配比例；个人积分排名档位 → 宝箱数量。</div>
+                </div>
+              </div>
+              <div class="info-card-row">
                 <div class="info-card-icon">🏰</div>
                 <div>
                   <div class="info-card-name">国家积分 · 决定宝箱品质</div>
                   <div class="info-card-desc">本国总积分档位 → 宝箱品质（木制 / 青铜 / 白银 / 黄金 / 钻石）。</div>
                 </div>
               </div>
+            </div>
+
+            <div class="info-section">
+              <h4>独立资源奖励</h4>
               <div class="info-card-row">
-                <div class="info-card-icon">⚔️</div>
+                <div class="info-card-icon">💰</div>
                 <div>
-                  <div class="info-card-name">个人积分 · 决定宝箱数量</div>
-                  <div class="info-card-desc">个人积分排名档位 → 宝箱数量。</div>
+                  <div class="info-card-name">攻占都城 · 立结资源</div>
+                  <div class="info-card-desc">这是<b>独立于积分宝箱</b>的资源奖励体系；按都城被攻下 / 防守成功判定去向，只决定<b>元宝、粮食、银币</b>进入个人或国库。</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Tab 2：国家积分规则 -->
+          <!-- Tab 2：个人积分规则 -->
+          <div class="info-tab-pane" id="info-tab-personal">
+            <h4>计分范围</h4>
+            <p>在活动持续期间，于 <b>任意城池</b> 发生的<b>杀敌与损兵</b>均累计为个人积分；同一份个人积分也用于攻占都城资源的个人分配比例。</p>
+            <h4>战斗时段</h4>
+            <p>每日 <b>20:00 ~ 22:00</b>。</p>
+            <h4>得分构成</h4>
+            <table class="info-table">
+              <tr><th>行为</th><th>结算方式</th><th>系数</th></tr>
+              <tr><td>击杀敌方部队</td><td>按消灭兵力总价值</td><td>×1.0</td></tr>
+              <tr><td>损失己方部队</td><td>按己方阵亡兵力总价值</td><td>×0.3</td></tr>
+            </table>
+            <p>个人积分 = 击杀得分 + 损兵补偿。</p>
+            <h4>奖励用途</h4>
+            <p>个人积分同时用于两处：<b>宝箱数量排名</b>，以及攻下非中立都城时的<b>个人资源分配占比</b>。</p>
+          </div>
+
+          <!-- Tab 3：国家积分规则 -->
           <div class="info-tab-pane" id="info-tab-nation">
             <h4>战斗时段</h4>
             <p>每日 <b>20:00 ~ 22:00</b> 系统开放地图活动；地图共 <b>9 个都城</b>，各国围绕都城展开攻防。</p>
@@ -3628,21 +4232,28 @@ body.stage-idle .main-stage::after {
             <p>战斗时段不计算占领时长，<b>仅以 22:00 结算时刻</b>各城池的归属为准：国家积分 = ∑ <b>本国最终占领的都城积分</b>。</p>
           </div>
 
-          <!-- Tab 3：个人积分规则 -->
-          <div class="info-tab-pane" id="info-tab-personal">
-            <h4>计分范围</h4>
-            <p>仅 <b>9 座都城范围内</b>产生的杀敌与伤亡计入个人积分；都城以外的战斗不计入。</p>
-            <h4>战斗时段</h4>
-            <p>每日 <b>20:00 ~ 22:00</b>。</p>
-            <h4>得分构成</h4>
+          <!-- Tab 4：攻占都城规则 -->
+          <div class="info-tab-pane" id="info-tab-capital">
+            <h4>开放时段</h4>
+            <p><b>开疆拓土（D2–D4）与攻城掠地 / 烽火连城（D5–D30）</b>均开启都城攻占奖励；每日 <b>20:00 ~ 22:00</b> 为可被攻打窗口，每座都城在该时段内 <b>仅可被攻下 1 次</b>。</p>
+            <h4>体系定位</h4>
+            <p>攻占都城资源奖励是<b>单独一套系统</b>，只处理都城资源去向；不改变个人积分、国家积分、宝箱品质或宝箱数量，但非中立都城的个人分配比例会直接复用个人积分。</p>
+            <h4>奖励类型与去向</h4>
             <table class="info-table">
-              <tr><th>行为</th><th>结算方式</th><th>系数</th></tr>
-              <tr><td>击杀敌方部队</td><td>按消灭兵力总价值</td><td>×1.0</td></tr>
-              <tr><td>损失己方部队</td><td>按己方阵亡兵力总价值</td><td>×0.3</td></tr>
+              <tr><th>场景</th><th>判定</th><th>奖励类型</th><th>去向</th></tr>
+              <tr><td>攻下中立都城</td><td>20:00–22:00 首次被任一国家攻下</td><td>元宝、粮食、银币</td><td>整份进入胜方国库</td></tr>
+              <tr><td>攻下非中立都城</td><td>20:00–22:00 首次被其它国家攻下</td><td>元宝、粮食、银币</td><td>胜方成员按个人积分占比分配</td></tr>
+              <tr><td>防守成功</td><td>22:00 结算时仍由原占领国持有</td><td>元宝、粮食、银币</td><td>进入占领国国库，玩家不个人分配</td></tr>
             </table>
-            <p>个人积分 = 击杀得分 + 损兵补偿。</p>
-            <h4>奖励档位</h4>
-            <p>按个人积分在<b>全服三国玩家</b>中的<b>名次档位</b>决定本场可获得的<b>宝箱数量</b>，名次越靠前数量越多。</p>
+            <h4>国库规则</h4>
+            <p>进入国库的资源不显示个人可领取框；界面只提示<b>国库每4天进行1次分红</b>。</p>
+            <h4>攻占历史</h4>
+            <p>都城详情中的单条历史提示仅在<b>今日该城池战斗结束后</b>展示；战斗期间不展示防守成功提示。点击该行右侧<b>...</b>按钮，可查看该城池<b>本赛季历史攻占信息</b>。</p>
+            <h4>个人分配规则</h4>
+            <p>仅“攻下非中立都城”产生个人分配：个人可分得资源 = 该城资源总额 × <b>个人积分 ÷ 本国所有成员个人积分总和</b>；粮食、银币与元宝使用同一分配逻辑。</p>
+            <p>个人积分为 0 的成员将不会分得任何资源。</p>
+            <h4>未领取处理</h4>
+            <p>领奖期未及时领取的资源奖励，将于次日 <b>04:00</b> 通过<b>邮件</b>统一补发。</p>
           </div>
         </div>
       </div>
@@ -4174,6 +4785,49 @@ body.stage-idle .main-stage::after {
     </div>
   </div><!-- /modal-personal -->
 
+  <!-- ─── 弹窗：都城奖励（点击地图都城弹出） ─── -->
+  <div class="modal-overlay" id="modal-capital">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title">🏰 <span id="cap-modal-title">都城奖励</span></div>
+        <div class="modal-close" onclick="closeModal('modal-capital')">✕</div>
+      </div>
+      <div class="cap-modal-body" id="cap-modal-body">
+        <!-- 由 renderCapitalModal 动态填充 -->
+      </div>
+      <div class="cap-modal-footer" id="cap-modal-footer">
+        <button class="cap-go-btn" id="cap-go-btn" onclick="onCapitalFooterClick()">前往都城</button>
+      </div>
+    </div>
+  </div><!-- /modal-capital -->
+
+  <!-- ─── 弹窗：都城史记 ─── -->
+  <div class="modal-overlay" id="modal-capital-history">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title">📜 <span id="cap-history-title">都城·史记</span></div>
+        <div class="modal-close" onclick="closeModal('modal-capital-history')">✕</div>
+      </div>
+      <div class="modal-body" id="cap-history-body">
+        <!-- 由 openCapitalHistoryModal 动态填充 -->
+      </div>
+    </div>
+  </div><!-- /modal-capital-history -->
+
+  <!-- ─── 弹窗：本国杀敌积分（无分页） ─── -->
+  <div class="modal-overlay" id="modal-nation-kill">
+    <div class="modal-panel with-self-bar">
+      <div class="modal-header">
+        <div class="modal-title">⚔️ 本国杀敌积分</div>
+        <div class="modal-close" onclick="closeModal('modal-nation-kill')">✕</div>
+      </div>
+      <div class="modal-body">
+        <div class="rank-list" id="nation-kill-list"><!-- 由 renderNationKillModal 动态填充 --></div>
+      </div>
+      <div class="nk-self-bar" id="nk-self-bar"><!-- 由 renderNationKillModal 动态填充 --></div>
+    </div>
+  </div><!-- /modal-nation-kill -->
+
   <!-- 注：原 modal-nation-rules / modal-personal-rules 已合并入 help-modal-overlay 的 3 个分页 -->
 
   <!-- 宝箱信息气泡（全局，绝对定位） -->
@@ -4205,11 +4859,13 @@ body.stage-idle .main-stage::after {
       <span class="ts-head-time" id="ss-head-day">第 1 天</span>
     </div>
     <div class="ts-track ss-track" id="ss-track">
-      <div class="ts-seg ss-seg-idle"      style="left:0%;            width:10%;">未开启</div>
-      <div class="ts-seg ss-seg-gongcheng" style="left:10%;           width:33.33%;">攻城掠地 (4-13)</div>
+      <div class="ts-seg ss-seg-idle"      style="left:0%;            width:3.33%;">D1</div>
+      <div class="ts-seg ss-seg-kaijiang"  style="left:3.33%;         width:10%;">开疆拓土 (2-4)</div>
+      <div class="ts-seg ss-seg-gongcheng" style="left:13.33%;        width:30%;">攻城掠地 (5-13)</div>
       <div class="ts-seg ss-seg-fenghuo"   style="left:43.33%;        width:56.67%;">烽火连城 (14-30)</div>
       <div class="ts-tick" style="left:0%;"><span>D1</span></div>
-      <div class="ts-tick" style="left:10%;"><span>D4</span></div>
+      <div class="ts-tick" style="left:3.33%;"><span>D2</span></div>
+      <div class="ts-tick" style="left:13.33%;"><span>D5</span></div>
       <div class="ts-tick" style="left:43.33%;"><span>D14</span></div>
       <div class="ts-tick" style="left:100%;"><span>D30</span></div>
       <div class="ts-thumb" id="ss-thumb" style="left:0%;"></div>
@@ -4241,8 +4897,8 @@ body.stage-idle .main-stage::after {
       <button class="scene-chip" data-scene="modal-nation" onclick="jumpScene('modal-nation')">🏰 国家积分</button>
       <button class="scene-chip" data-scene="modal-personal" onclick="jumpScene('modal-personal')">⚔️ 个人积分</button>
       <button class="scene-chip" data-scene="help-overview" onclick="jumpScene('help-overview')">❔ 攻城掠地说明</button>
-      <button class="scene-chip" data-scene="help-nation" onclick="jumpScene('help-nation')">📐 国家积分规则</button>
       <button class="scene-chip" data-scene="help-personal" onclick="jumpScene('help-personal')">📐 个人积分规则</button>
+      <button class="scene-chip" data-scene="help-nation" onclick="jumpScene('help-nation')">📐 国家积分规则</button>
     </div>
     <div class="scene-switcher-row" style="display:none;">
       <span class="scene-switcher-label">宝箱仓库</span>
@@ -4264,7 +4920,7 @@ body.stage-idle .main-stage::after {
   <div class="doc-nav">
     <!-- 顶行：大标题 + 阶段切换 + 参考截图按钮 -->
     <div class="doc-nav-top">
-      <div class="doc-nav-title">攻城掠地 / 烽火连城 SLG 活动</div>
+      <div class="doc-nav-title">都城SLG活动</div>
       <!-- 阶段切换已移至游戏界面底部 -->
       <!-- 参考截图按钮，在新标签页打开 -->
       <a href="references.html" target="_blank" class="doc-ref-btn">📷 参考截图</a>
@@ -4273,30 +4929,38 @@ body.stage-idle .main-stage::after {
   <div class="doc-body" id="doc-body">
 
     <!-- 标题区 -->
-    <div class="doc-h1">攻城掠地 / 烽火连城 SLG 活动</div>
-    <div class="doc-subtitle">版本 0.6 &nbsp;·&nbsp; 2026-04-29 &nbsp;·&nbsp; 30 天赛季双阶段（攻城掠地 + 烽火连城） · 3 阶段日常生命周期 · 国家积分 + 个人积分</div>
+    <div class="doc-h1">都城SLG活动</div>
+    <div class="doc-subtitle">版本 0.7 &nbsp;·&nbsp; 2026-04-29 &nbsp;·&nbsp; 30 天赛季 4 阶段生命周期（未开启 · 开疆拓土 · 攻城掠地 · 烽火连城） · 都城资源奖励与积分宝箱奖励双体系</div>
     <hr class="doc-divider-title">
 
     <!-- ─── 章节一：系统概述 ─── -->
     <a class="doc-anchor" id="doc-overview"></a>
     <div class="doc-h2"><span><span class="doc-section-num">一</span>系统概述</span></div>
 
-    <p class="doc-p">本系统是国战地图活动中的<span class="doc-hl">阶段结算奖励载体</span>，按 <b>30 天为一个赛季</b>组织（一年四季 · 每天对应一个季节，赛季首日为 <b>1 年·春</b>，每 4 天进入下一年）。一个赛季包含两个连续阶段：</p>
+    <p class="doc-p">本活动按 <b>30 天为一个赛季</b>组织（一年四季 · 每天对应一个季节，赛季首日为 <b>1 年·春</b>，每 4 天进入下一年），并包含两套互相独立的奖励体系：<span class="doc-hl">都城攻占资源奖励</span> 与 <span class="doc-hl">积分宝箱奖励</span>。两套体系分别判定、分别发放，不互相折算。</p>
     <ul class="doc-ul">
-      <li><span class="doc-hl">D1–D3 赛季预热</span>：活动尚未开启，主界面展示赛季倒计时与战场地图预览</li>
-      <li><span class="doc-hl">D4–D13 攻城掠地</span>：常规阶段，三国围绕 9 座都城展开 10 天的争夺战</li>
-      <li><span class="doc-hl">D14–D30 烽火连城</span>：进入赛季高潮阶段，地图迎来「烽火都城」<b>国家积分整体翻 3 倍</b>，城池视觉以烽火主题强化（金色楷体城名 + 火焰动效）</li>
+      <li><span class="doc-hl">D1 赛季预热</span>：活动尚未开启，主界面展示赛季倒计时与战场地图预览</li>
+      <li><span class="doc-hl">D2–D4 开疆拓土</span>：赛季开端阶段，战场以<b>中立都城</b>为主；<b>不发放积分宝箱奖励</b>，只运行都城攻占资源奖励，中立城攻下后元宝、粮食、银币进入国库分红</li>
+      <li><span class="doc-hl">D5–D13 攻城掠地</span>：常规阶段，三国围绕 9 座都城展开 9 天争夺；每日 22:00 结算<b>积分宝箱奖励</b>，同时保留都城攻占资源奖励</li>
+      <li><span class="doc-hl">D14–D30 烽火连城</span>：在赛季中期「<b>董卓之乱</b>」地图活动开启后，本活动从<b>那一天</b>起转入「<b>烽火连城</b>」形态；地图迎来「烽火都城」，城池视觉以烽火主题强化（金色楷体城名 + 火焰动效）；<b>国家积分另由数值策划配置</b>（演示为整体 ×3，实际可不设倍率）</li>
     </ul>
-    <p class="doc-p">每个活动日（D4 起）内部又划分为 3 个时段，活动主界面随时段切换形态：</p>
+    <table class="doc-table">
+      <thead><tr><th>奖励体系</th><th>作用范围</th><th>奖励类型</th><th>核心判定</th></tr></thead>
+      <tbody>
+        <tr><td><b>积分宝箱奖励</b></td><td>D5 起攻城掠地 / 烽火连城阶段</td><td>宝箱数量 + 宝箱品质</td><td>个人积分排名决定数量；国家积分决定品质</td></tr>
+        <tr><td><b>都城攻占资源奖励</b></td><td>D2 起每日 20:00–22:00 都城攻防</td><td>元宝、粮食、银币</td><td>复用个人积分占比，按“中立城 / 非中立城 / 防守成功”判定进入国库或个人分配</td></tr>
+      </tbody>
+    </table>
+    <p class="doc-p">每个活动日（D2 起，包括开疆拓土 / 攻城掠地 / 烽火连城）内部又划分为 3 个时段，活动主界面随时段切换形态：</p>
     <ul class="doc-ul">
       <li><span class="doc-hl">准备期（04:00–20:00）</span>：展示战场地图 + 玩法简介，供玩家预览局势与了解规则</li>
-      <li><span class="doc-hl">战斗期（20:00–22:00）</span>：玩家围绕 9 个都城展开攻防；主界面同步展示实时地图 + 国家/个人积分</li>
+      <li><span class="doc-hl">战斗期（20:00–22:00）</span>：玩家围绕 9 个都城展开攻防；主界面同步展示实时地图 + 个人/国家积分</li>
       <li><span class="doc-hl">领奖期（22:00–次日 04:00）</span>：阶段结算后由玩家点击宝箱领取，未领取者 04:00 邮件补发</li>
     </ul>
-    <p class="doc-p">阶段结束（22:00）时系统按以下两个维度为玩家分配宝箱：</p>
+    <p class="doc-p">积分宝箱体系在阶段结束（22:00）时按以下两个维度为玩家分配宝箱（<b>仅限「攻城掠地」与「烽火连城」两阶段</b>；开疆拓土阶段不开宝箱发放）：</p>
     <ul class="doc-ul">
-      <li><span class="doc-hl">国家总体得分</span> —— 决定宝箱<span class="doc-hl">品质</span>（木制 / 青铜 / 白银 / 黄金 / 钻石，共五档）</li>
       <li><span class="doc-hl">玩家个人得分</span> —— 决定宝箱<span class="doc-hl">数量</span>（由数值配置定义，最高三位数）</li>
+      <li><span class="doc-hl">国家总体得分</span> —— 决定宝箱<span class="doc-hl">品质</span>（木制 / 青铜 / 白银 / 黄金 / 钻石，共五档）</li>
     </ul>
     <p class="doc-p">宝箱领取后进入独立的<span class="doc-hl">宝箱界面</span>，玩家可延迟开启，无强制时限。</p>
     <div class="doc-note blue">⚠ 原型中三方国家以"<b>魏 / 蜀 / 吴</b>"作为演示名称，<b>仅用于占位</b>。实际三国名称（含国旗、配色、阵营图腾等）以国战玩法的最终设定为准，本系统仅消费"国家归属"这一抽象概念。</div>
@@ -4331,7 +4995,7 @@ body.stage-idle .main-stage::after {
       <thead><tr><th>阶段</th><th>时间</th><th>主界面表现</th></tr></thead>
       <tbody>
         <tr><td><b>预开启（准备期）</b></td><td><span class="doc-hl">04:00 – 20:00</span></td><td>不展示宝箱与积分；展示<b>战场地图</b>（呈现各城池当前归属，作为开战前的局势预览）+ <b>玩法简介</b>，引导玩家通过 i 按钮查看详细规则</td></tr>
-        <tr><td><b>开战（战斗时段）</b></td><td><span class="doc-hl">20:00 – 22:00</span></td><td>不展示宝箱；展示<b>战场地图</b>（实时占领，正在交战的城池高亮闪烁）+ <b>国家实时积分</b>（三国对比 + 排名）+ <b>个人实时积分</b>（含击杀/损兵明细）</td></tr>
+        <tr><td><b>开战（战斗时段）</b></td><td><span class="doc-hl">20:00 – 22:00</span></td><td>不展示宝箱；展示<b>战场地图</b>（实时占领，正在交战的城池高亮闪烁）+ <b>个人实时积分</b>（含击杀/损兵明细）+ <b>国家实时积分</b>（三国对比 + 排名）</td></tr>
         <tr><td><b>领奖期（结算后）</b></td><td><span class="doc-hl">22:00 – 次日 04:00</span></td><td>恢复<b>宝箱</b>形态：玩家点击宝箱即触发自动结算并领取；领取后宝箱存入<b>宝箱界面</b>，玩家可自由选择开启时机</td></tr>
       </tbody>
     </table>
@@ -4341,52 +5005,59 @@ body.stage-idle .main-stage::after {
       <li>每个阶段都附带<b>倒计时</b>提示下一阶段的开始时间</li>
     </ul>
 
-    <div class="doc-h3"><span>2.3 国家积分计分（地图维度）</span></div>
+    <div class="doc-h3"><span>2.3 个人积分计分（个人杀敌积分）</span></div>
+    <div class="doc-note amber">⚠ 本节中所有<u style="text-decoration-style:dashed;">带橙色虚线下划线</u>的系数为<b>演示值</b>，<b>最终数值以数值策划配置表为准</b>。</div>
+    <p class="doc-p">个人积分就是都城攻占资源分配使用的<span class="doc-hl">个人杀敌积分</span>，同一份数值同时用于两处：一是积分宝箱体系中的<b>宝箱数量排名</b>，二是攻下非中立都城时的<b>个人资源分配占比</b>。</p>
+    <p class="doc-p">活动开启期间，在<span class="doc-hl">任意城池</span>产生的杀敌与损兵均计入个人积分：</p>
+    <table class="doc-table">
+      <thead><tr><th>行为</th><th>结算方式</th><th>系数（演示）</th></tr></thead>
+      <tbody>
+        <tr><td>击杀敌方部队</td><td>按消灭兵力总价值</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">×1.0</span></td></tr>
+        <tr><td>损失己方部队</td><td>按阵亡兵力总价值（补偿）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">×0.3</span></td></tr>
+      </tbody>
+    </table>
+    <p class="doc-p">即使阵亡损失也可换算为部分积分，鼓励主动出击。</p>
+
+    <div class="doc-h3"><span>2.4 国家积分计分（地图维度）</span></div>
     <div class="doc-note amber">⚠ 本节中所有<u style="text-decoration-style:dashed;">带橙色虚线下划线</u>的数值（如积分、阈值、倍率等）均为<b>演示用占位值</b>，仅用于帮助理解规则；<b>最终数值以数值策划配置表为准</b>。</div>
     <p class="doc-p">每日 20:00–22:00 战斗时段，地图共 <span class="doc-hl">9 个都城</span>。以玩家本国为视角，9 座都城按<b>归属 / 争夺难度</b>划分为三类，<b>越难拿下的都城分越高</b>：</p>
     <table class="doc-table">
       <thead><tr><th>类型</th><th>含义</th><th>包含都城（魏视角举例）</th><th>积分（演示）</th></tr></thead>
       <tbody>
-        <tr><td><b>关内</b></td><td>本国本土都城，最好守</td><td>晋阳、洛阳（本国 2 座）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">1,000 / 座</span><br><span style="color:#c0392b;font-size:11px;">烽火期 ×3 = 3,000 / 座</span></td></tr>
-        <tr><td><b>关外</b></td><td>三国交界中立都城，争夺热点</td><td>徐州、长安、苍梧（3 座三国同为“关外”）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">3,000 / 座</span><br><span style="color:#c0392b;font-size:11px;">烽火期 ×3 = 9,000 / 座</span></td></tr>
-        <tr><td><b>敌境</b></td><td>另两国本土都城，远攻加分</td><td>南海、建业（吴本土）、永昌、汉中（蜀本土）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">8,000 / 座</span><br><span style="color:#c0392b;font-size:11px;">烽火期 ×3 = 24,000 / 座</span></td></tr>
+        <tr><td><b>关内</b></td><td>本国本土都城，最好守</td><td>晋阳、洛阳（本国 2 座）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">1,000 / 座</span></td></tr>
+        <tr><td><b>关外</b></td><td>三国交界中立都城，争夺热点</td><td>徐州、长安、苍梧（3 座三国同为“关外”）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">3,000 / 座</span></td></tr>
+        <tr><td><b>敌境</b></td><td>另两国本土都城，远攻加分</td><td>南海、建业（吴本土）、永昌、汉中（蜀本土）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">8,000 / 座</span></td></tr>
       </tbody>
     </table>
+    <div class="doc-note amber">⚠ <b>烽火期国家积分增幅</b>另由数值策划配置（演示为整体 ×3，实际可设其它倍率或不设倍率）。</div>
     <div class="doc-note blue">⚠ <b>分类以玩家的本国为参照</b>：同一座都城对 A 国是<b>关内</b>，对 B 与 C 国则是<b>敌境</b>。例：“南海 / 建业”是吴国的关内，对魏、蜀是敌境；“永昌 / 汉中”是蜀国的关内，对魏、吴是敌境。三国玩家看到的“关内 / 敌境名单”各不相同，但关外都城（徐州 / 长安 / 苍梧）三国一致。</div>
-    <p class="doc-p">战斗时段内城池可被反复争夺，但<span class="doc-hl">不计算占领时长</span>，<b>仅以 22:00 结算时刻</b>各城池的归属为准。国家积分 = ∑ <span class="doc-hl">本国最终占领的城池积分</span>。</p>
+    <p class="doc-p">本节仅说明<span class="doc-hl">积分宝箱体系</span>中的国家积分。国家积分不计算占领时长，<b>仅以 22:00 结算时刻</b>各城池的归属为准：国家积分 = ∑ <span class="doc-hl">本国最终占领的城池积分</span>。都城被攻下时产生的元宝 / 粮食 / 银币资源奖励，见 2.5 节。</p>
 
-    <div class="doc-h3"><span>2.4 个人积分计分（战斗维度）</span></div>
-    <div class="doc-note amber">⚠ 本节中所有<u style="text-decoration-style:dashed;">带橙色虚线下划线</u>的系数为<b>演示值</b>，<b>最终数值以数值策划配置表为准</b>。</div>
-    <p class="doc-p">个人积分由<span class="doc-hl">击杀得分</span>与<span class="doc-hl">损兵补偿</span>两部分构成，且<span class="doc-hl">仅统计 9 座都城范围内</span>产生的杀敌与伤亡，都城以外的战斗不计入：</p>
+    <div class="doc-h3"><span>2.5 都城攻占资源奖励（独立体系）</span></div>
+    <p class="doc-p">都城攻占资源奖励是独立于积分宝箱的系统，只处理<span class="doc-hl">城池被攻下 / 防守成功</span>时产生的资源去向；不会改变个人积分、国家积分、宝箱品质或宝箱数量。但其中“攻下非中立都城”的个人分配比例，会直接复用 2.3 节的个人积分。</p>
     <table class="doc-table">
-      <thead><tr><th>行为</th><th>结算方式</th><th>系数（演示）</th></tr></thead>
+      <thead><tr><th>场景</th><th>判定条件</th><th>奖励类型</th><th>结算去向</th></tr></thead>
       <tbody>
-        <tr><td>击杀敌方部队（都城内）</td><td>按消灭兵力总价值</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">×1.0</span></td></tr>
-        <tr><td>损失己方部队（都城内）</td><td>按阵亡兵力总价值（补偿）</td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">×0.3</span></td></tr>
+        <tr><td><b>攻下中立都城</b></td><td>20:00–22:00 内中立都城首次被任一国家攻下</td><td>元宝、粮食、银币</td><td>整份资源进入胜方国库，不显示个人可领取框</td></tr>
+        <tr><td><b>攻下非中立都城</b></td><td>20:00–22:00 内有归属都城首次被其它国家攻下</td><td>元宝、粮食、银币</td><td>胜方国家成员按个人积分占比分配</td></tr>
+        <tr><td><b>防守成功</b></td><td>22:00 结算时仍由原占领国持有，未发生被攻下事件</td><td>元宝、粮食、银币</td><td>资源进入占领国国库，玩家不个人分配</td></tr>
       </tbody>
     </table>
-    <p class="doc-p">即使阵亡损失也可换算为部分积分，鼓励主动出击。</p>
+    <ul class="doc-ul">
+      <li><span class="doc-hl">个人分配公式</span>：个人可分得资源 = 该城资源总额 × <b>个人积分 ÷ 本国所有成员个人积分总和</b>；元宝、粮食、银币使用同一分配比例。</li>
+      <li><span class="doc-hl">国库规则</span>：进入国库的资源不产生个人领取；界面显示“攻下后国库存入”或“国库收入”，并提示“国库每4天进行1次分红”。</li>
+      <li><span class="doc-hl">领取与补发</span>：只有“我方攻下非中立都城且个人有分配资源”时出现元宝气泡与领取框；未及时领取的个人资源次日 04:00 邮件补发。</li>
+    </ul>
+    <div class="doc-note amber">⚠ 资源数量不在本文档中枚举，正式数量以城池产出 / 掠夺配置表为准；本文仅定义奖励类型、判定、国库去向与按比例分配规则。</div>
 
-    <div class="doc-h3"><span>2.5 奖励结算逻辑：国家定品质，个人定数量</span></div>
+    <div class="doc-h3"><span>2.6 积分宝箱奖励：个人定数量，国家定品质</span></div>
     <div class="doc-note amber">⚠ 本节中所有<u style="text-decoration-style:dashed;">带橙色虚线下划线</u>的档位阈值与数量均为<b>演示值</b>，<b>最终数值以数值策划配置表为准</b>。</div>
-    <p class="doc-p">本系统的两类积分对应宝箱奖励的<span class="doc-hl">两个独立维度</span>，互不冲突，结算时同时生效：</p>
+    <p class="doc-p">本节只说明<span class="doc-hl">积分宝箱奖励体系</span>。个人积分与国家积分对应宝箱奖励的两个独立维度，互不冲突，结算时同时生效；该体系不处理元宝、粮食、银币等都城资源奖励。</p>
     <table class="doc-table">
       <thead><tr><th>积分维度</th><th>决定的奖励维度</th><th>规则说明</th></tr></thead>
       <tbody>
+        <tr><td><b>个人积分</b></td><td><span class="doc-hl">宝箱数量</span>（最高三位数）</td><td>个人积分用于<b>在三国玩家中排名次</b>；结算时按名次所在档位决定本场可获得的宝箱数量，名次越靠前数量越多</td></tr>
         <tr><td><b>国家积分</b></td><td><span class="doc-hl">宝箱品质</span>（木制 / 青铜 / 白银 / 黄金 / 钻石 五档）</td><td>结算时按国家积分所达阈值档位决定本国玩家本场可获得的宝箱品质，国家积分越高品质越高</td></tr>
-        <tr><td><b>个人积分</b></td><td><span class="doc-hl">宝箱数量</span>（最高三位数）</td><td>个人积分仅用于<b>在三国玩家中排名次</b>；结算时按名次所在档位决定本场可获得的宝箱数量，名次越靠前数量越多</td></tr>
-      </tbody>
-    </table>
-
-    <div class="doc-h4-sub" style="margin:10px 0 4px;font-weight:bold;color:#5a3800;">国家积分 → 宝箱品质（演示档位）</div>
-    <table class="doc-table">
-      <thead><tr><th>品质</th><th>国家积分阈值（演示）</th></tr></thead>
-      <tbody>
-        <tr><td><span class="doc-tag q-white">木制</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 1,000</span></td></tr>
-        <tr><td><span class="doc-tag q-green">青铜</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 5,000</span></td></tr>
-        <tr><td><span class="doc-tag q-blue">白银</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 15,000</span></td></tr>
-        <tr><td><span class="doc-tag q-purple">黄金</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 30,000</span></td></tr>
-        <tr><td><span class="doc-tag q-orange">钻石</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 60,000</span></td></tr>
       </tbody>
     </table>
 
@@ -4408,83 +5079,177 @@ body.stage-idle .main-stage::after {
         <tr><td><span class="doc-tentative" title="演示值，最终以数值配置为准">第 501 – 1000 名</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">×1</span></td></tr>
       </tbody>
     </table>
-    <p class="doc-p">最终奖励即“<b>国家档位×个人档位</b>”的笛卡尔组合，例如国家拿到橙色品质 + 个人排到第 11–20 名（×15 档） → 获得 15 个橙色宝箱。</p>
+
+    <div class="doc-h4-sub" style="margin:10px 0 4px;font-weight:bold;color:#5a3800;">国家积分 → 宝箱品质（演示档位）</div>
+    <table class="doc-table">
+      <thead><tr><th>品质</th><th>国家积分阈值（演示）</th></tr></thead>
+      <tbody>
+        <tr><td><span class="doc-tag q-white">木制</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 1,000</span></td></tr>
+        <tr><td><span class="doc-tag q-green">青铜</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 5,000</span></td></tr>
+        <tr><td><span class="doc-tag q-blue">白银</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 15,000</span></td></tr>
+        <tr><td><span class="doc-tag q-purple">黄金</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 30,000</span></td></tr>
+        <tr><td><span class="doc-tag q-orange">钻石</span></td><td><span class="doc-tentative" title="演示值，最终以数值配置为准">≥ 60,000</span></td></tr>
+      </tbody>
+    </table>
+    <p class="doc-p">最终宝箱奖励即“<b>个人数量档位×国家品质档位</b>”的组合，例如个人排到第 11–20 名（×15 档）+ 国家拿到橙色品质 → 获得 15 个橙色宝箱。</p>
 
     <hr class="doc-divider">
 
     <!-- ─── 章节三：主界面 ─── -->
     <a class="doc-anchor" id="doc-main"></a>
     <div class="doc-h2">
-      <span><span class="doc-section-num">三</span>主界面 · 三阶段形态</span>
+      <span><span class="doc-section-num">三</span>界面说明</span>
       <button class="doc-jump-btn" onclick="jumpTo('screen-main')">↗ 查看原型</button>
     </div>
 
-    <div class="doc-h3"><span>3.1 总体布局</span></div>
-    <p class="doc-p">活动主界面的<b>外框结构</b>（顶部活动标题 / 副标题 + i 按钮、底部活动倒计时）在三个阶段下保持一致；<b>主体内容区</b>会随阶段切换三种不同形态：</p>
-    <ul class="doc-ul">
-      <li>顶部：活动标题 "<b>攻城掠地</b>" + 赛季副标题 + 右上角 <b>i 按钮</b>（任意阶段点击均打开详细规则弹窗）</li>
-      <li>底部：活动倒计时（提示距离下一阶段开始的时间）</li>
-      <li>中部主体：随阶段呈现 <b>准备期 / 战斗期 / 领奖期</b> 三种形态（详见 3.2 ~ 3.4）</li>
-    </ul>
-
-    <div class="doc-h3">
-      <span>3.2 准备期形态（04:00 – 20:00）</span>
-      <button class="doc-jump-btn" onclick="jumpScene('main-preview')">↗ 查看原型</button>
+    <div class="doc-h3"><span>3.1 活动类型与界面总览</span></div>
+    <p class="doc-p">本活动按赛季天数分为 <b>开疆拓土 / 攻城掠地 / 烽火连城</b> 三类活动。三类活动都存在 <b>准备期 / 战斗期 / 结算期</b>，区别在于主界面内容、可打开的弹窗以及是否显示积分宝箱体系。</p>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="setSeasonDay(3); jumpScene('main-preview')">↗ 开疆拓土界面</button>
+      <button class="doc-jump-btn" onclick="setSeasonDay(6); jumpScene('main-battle')">↗ 攻城掠地界面</button>
+      <button class="doc-jump-btn" onclick="setSeasonDay(14); jumpScene('main-battle')">↗ 烽火连城界面</button>
     </div>
-    <p class="doc-p">主体显示<b>战场地图</b>+<b>玩法简介</b>，让玩家提前了解战局与规则：</p>
+    <table class="doc-table">
+      <thead><tr><th>活动类型</th><th>主界面包含</th><th>包含弹窗</th><th>重点差异</th></tr></thead>
+      <tbody>
+        <tr><td><b>开疆拓土</b><br>D2–D4</td><td>准备 / 战斗 / 结算期均显示战场小地图、都城节点、都城归属、攻占都城说明、倒计时。</td><td>都城详情弹窗、都城史记弹窗、攻占都城规则弹窗。</td><td><b>不显示</b>个人/国家积分卡、积分排行弹窗、宝箱主视觉、宝箱结算与领取按钮；<b>重点显示</b>中立城攻占与国库存入。</td></tr>
+        <tr><td><b>攻城掠地</b><br>D5–D13</td><td>准备期显示战场小地图 + 玩法简介；战斗期显示战场小地图 + 个人/国家积分卡；结算期显示战场小地图 + 最终积分卡 + 宝箱结算。</td><td>个人积分弹窗、国家积分弹窗、都城详情弹窗、都城史记弹窗、本国积分占比弹窗、完整规则弹窗。</td><td><b>额外显示</b>积分宝箱体系；都城攻占资源奖励仍独立存在。</td></tr>
+        <tr><td><b>烽火连城</b><br>D14–D30</td><td>与攻城掠地使用同一套准备 / 战斗 / 结算期界面。</td><td>与攻城掠地使用同一套弹窗。</td><td><b>额外显示</b>烽火主题氛围：烽火城名、火焰、暗红背景与烽火特效；积分参数可由数值配置调整。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="doc-h3"><span>3.2 主界面通用结构</span></div>
+    <p class="doc-p">活动主界面的<b>外框结构</b>在三类活动中保持一致；区别只体现在中部主体内容：</p>
     <ul class="doc-ul">
-      <li><span class="doc-hl">战场地图（缩略）</span>：展示 9 座都城及其当前归属（通过颜色区分魏 / 蜀 / 吴 / 无主），以及图例说明</li>
-      <li>地图整块<span class="doc-hl">可点击</span>，点击后跳转至 <b>SLG 大地图</b>（沿用现有 SLG 地图界面，无需新做），玩家可在 SLG 地图查看每个都城详情、行军等</li>
-      <li><span class="doc-hl">玩法简介</span>：用图标 + 一句话说明 "国家抢城" 与 "个人拿分" 两条主线规则；右上角 i 按钮入口提示玩家查看完整规则</li>
-      <li>不显示宝箱与积分卡片（尚未开战）</li>
+      <li>顶部：活动标题（<b>开疆拓土 / 攻城掠地 / 烽火连城</b>，随赛季阶段切换）+ 赛季副标题 + 右上角 <b>i 按钮</b>。</li>
+      <li>底部：活动倒计时，提示距离下一阶段开始的时间。</li>
+      <li>中部主体：按准备期、战斗期、结算期切换，具体差异见 3.4 ~ 3.6。</li>
     </ul>
 
-    <div class="doc-h3">
-      <span>3.3 战斗期形态（20:00 – 22:00）</span>
-      <button class="doc-jump-btn" onclick="jumpScene('main-battle')">↗ 查看原型</button>
+    <div class="doc-h3"><span>3.3 战场小地图信息层级（通用）</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="setSeasonDay(6); jumpScene('main-preview')">↗ 准备期小地图</button>
+      <button class="doc-jump-btn" onclick="jumpScene('main-battle')">↗ 战斗期小地图</button>
+      <button class="doc-jump-btn" onclick="setSeasonDay(6); jumpScene('main-battle')">↗ 可领奖状态</button>
     </div>
-    <p class="doc-p">主体显示<b>战场地图</b>+<b>实时积分卡片</b>，玩家可一眼看到当前局势与自身得分：</p>
-    <ul class="doc-ul">
-      <li><span class="doc-hl">战场地图（实时）</span>：展示 9 座都城的<b>实时占领归属</b>，<b>正在交战的城池高亮闪烁</b>；同样可点击进入 SLG 大地图</li>
-      <li><span class="doc-hl">国家积分卡（上）</span>：卡片水平拆分为左右两区。<b>左区（国家积分）</b>右上角显示总分，主体列出三类都城（内城 / 外城 / 远城）与本国占领情况，已占领的都城名绿色加“✓”高亮，并列出该类合计分；<b>右区（国家奖励）</b>以宝箱图标预览当前积分对应的<b>宝箱品质</b>（如“蓝色宝箱”）。点击卡片任意区域打开国家积分排行弹窗</li>
-      <li><span class="doc-hl">个人积分卡（下）</span>：同样左右两区。<b>左区（个人积分）</b>右上角总分，主体两行公式：“击杀 28,400 × 1.0 = 28,400” / “损兵 32,333 × 0.3 = 9,700”；<b>右区（个人奖励）</b>以大号数字预览当前积分对应<b>名次档位</b>所获得的<b>宝箱数量</b>（如第 11–20 名 → ×15）。点击卡片打开个人积分排行弹窗</li>
-      <li>本国诶后看到的“关内 / 关外 / 敌境”名单不同，参见 2.3 节说明</li>
-      <li>不显示宝箱（尚未结算）</li>
-    </ul>
-    <div class="doc-note blue">国家 / 个人积分卡的<b>外观与位置</b>在战斗期与领奖期保持一致（均为左积分明细 / 右奖励预览的水平拆分卡），仅<b>数据</b>差异：战斗期为实时预览值，领奖期为最终结算值。</div>
+    <div class="doc-note blue">可见范围：三类活动只要主界面展示战场小地图，就使用这一套通用信息层级；后续准备期 / 战斗期 / 结算期不再重复描述地图细节。</div>
+    <p class="doc-p">小地图用于快速表达 9 座都城的当前局势，信息按以下层级叠加：</p>
+    <table class="doc-table">
+      <thead><tr><th>层级 / 状态</th><th>显示内容</th><th>表现要求</th></tr></thead>
+      <tbody>
+        <tr><td><b>底图层</b></td><td>纯地图底图</td><td>底图不承载可点击信息，仅作为地形与路线氛围；原型中为临时底图，正式效果由美术提供纯图。</td></tr>
+        <tr><td><b>城池基础层</b></td><td>9 个都城城池图标 + 都城名字</td><td>每座都城固定显示城池节点与名称；<b>只有城池节点可点击</b>，点击后打开该城的都城详情弹窗。</td></tr>
+        <tr><td><b>归属层</b></td><td>魏 / 蜀 / 吴 / 无主</td><td>原型暂用红 / 绿 / 蓝 / 米色区分归属；正式效果可替换为描边、旗帜或阵营图腾。</td></tr>
+        <tr><td><b>战斗中</b></td><td>当前正在战斗的城池</td><td>在城池上叠加火焰燃烧效果，并保留红橙外发光闪烁，表示该点正在争夺。</td></tr>
+        <tr><td><b>可领奖</b></td><td>战斗结束，玩家有个人资源可领</td><td>城池右上角显示元宝气泡（原型中文字为“元”）；点击城池打开都城详情并领取资源。</td></tr>
+        <tr><td><b>已完成</b></td><td>战斗结束，玩家没有可领资源</td><td>城池右上角显示“✓”对勾，表示该城本轮战斗已结束且当前没有待领取奖励。</td></tr>
+      </tbody>
+    </table>
 
-    <div class="doc-h3">
-      <span>3.4 领奖期形态（22:00 – 次日 04:00）</span>
-      <button class="doc-jump-btn" onclick="jumpScene('main-settlement')">↗ 查看原型</button>
+    <div class="doc-h3"><span>3.4 准备期主界面</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="setSeasonDay(3); jumpScene('main-preview')">↗ 开疆拓土准备期</button>
+      <button class="doc-jump-btn" onclick="setSeasonDay(6); jumpScene('main-preview')">↗ 攻城掠地准备期</button>
+      <button class="doc-jump-btn" onclick="setSeasonDay(14); jumpScene('main-preview')">↗ 烽火连城准备期</button>
     </div>
-    <p class="doc-p">主体恢复<b>大宝箱悬浮居中</b>形态（参考皇室战争宝箱界面）：暗色国战调背景，宝箱带浮动动画与光晕环。</p>
-    <ul class="doc-ul">
-      <li><span class="doc-hl">国家积分卡</span> / <span class="doc-hl">个人积分卡</span>：位于宝箱<b>正下方</b>，与战斗期同位同样式（水平拆分：左积分明细 / 右奖励预览），显示<b>最终结算</b>结果；占城 / 击杀 / 损兵明细仍以分类行与公式行呈现</li>
-      <li>玩家无需手动充能：<span class="doc-hl">点击宝箱即可一键完成结算</span>，自动按"先国家品质灌注、后个人数量加成"的顺序播放完整结算动画（光效 + 数字滚动 + 品质染色）</li>
-      <li>结算动画播放完毕后，宝箱呈现最终品质与数量，并进入<span class="doc-hl">可领取</span>状态</li>
-      <li>两侧奖励卡片在结算期仍可点击，用于查看本场国家 / 个人最终得分与档位明细</li>
-    </ul>
-    <div class="doc-note blue">领奖期内若玩家未点击宝箱，系统在次日 <b>04:00</b> 自动结算并通过<b>邮件</b>补发宝箱。</div>
+    <div class="doc-note blue">可见范围：三类活动的准备期（04:00–20:00）均可见。</div>
+    <table class="doc-table">
+      <thead><tr><th>活动类型</th><th>准备期显示内容</th><th>不显示 / 差异</th></tr></thead>
+      <tbody>
+        <tr><td><b>开疆拓土</b></td><td>战场小地图、都城节点与归属、攻占都城说明、倒计时；都城以中立城为主。</td><td><b>不显示</b>玩法简介三条、个人/国家积分卡、宝箱主视觉。</td></tr>
+        <tr><td><b>攻城掠地</b></td><td>战场小地图、玩法简介（国家抢城 / 个人拿分 / 攻占都城）、倒计时、i 规则入口。</td><td><b>不显示</b>个人/国家积分卡、宝箱主视觉；地图本身不可整块点击，只能点击城池节点打开详情。</td></tr>
+        <tr><td><b>烽火连城</b></td><td>与攻城掠地准备期一致。</td><td><b>额外显示</b>烽火主题地图氛围和城名表现。</td></tr>
+      </tbody>
+    </table>
 
-    <div class="doc-h3">
-      <span>3.5 排行 / 奖励弹窗（战斗期 + 领奖期共用）</span>
-      <button class="doc-jump-btn" onclick="openModal('modal-nation')">↗ 国家积分弹窗</button>
+    <div class="doc-h3"><span>3.5 战斗期主界面</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="setSeasonDay(3); jumpScene('main-battle')">↗ 开疆拓土战斗期</button>
+      <button class="doc-jump-btn" onclick="setSeasonDay(6); jumpScene('main-battle')">↗ 攻城掠地战斗期</button>
+      <button class="doc-jump-btn" onclick="setSeasonDay(14); jumpScene('main-battle')">↗ 烽火连城战斗期</button>
     </div>
-    <p class="doc-p">点击国家 / 个人积分卡片后弹出对应面板（参考 King Shot 得分奖励面板），弹窗结构如下：</p>
-    <ul class="doc-ul">
-      <li>顶部金色标题栏 + 关闭按钮</li>
-      <li>双页签：<span class="doc-hl">得分排行</span> 和 <span class="doc-hl">奖励区间</span></li>
-      <li>排行榜中，顶3名金银铜高亮；我方/我的条目用蓝色高亮</li>
-      <li>奖励区间中，当前档位行<span class="doc-hl">绿色高亮</span>并标注"← 当前档位"</li>
-      <li>弹窗底部<span class="doc-hl">固定吸附当前玩家积分与排名</span>（参考 King Shot）</li>
-      <li>点击遮罩层或 × 关闭弹窗</li>
-    </ul>
-    <div class="doc-note blue">战斗期与领奖期共用同一套弹窗，仅数据快照不同。</div>
+    <div class="doc-note blue">可见范围：三类活动的战斗期（20:00–22:00）均可见。</div>
+    <table class="doc-table">
+      <thead><tr><th>活动类型</th><th>战斗期显示内容</th><th>不显示 / 差异</th></tr></thead>
+      <tbody>
+        <tr><td><b>开疆拓土</b></td><td>战场小地图、可攻占中立都城、战斗中火焰状态、攻占都城说明、倒计时。</td><td><b>不显示</b>个人/国家积分卡、宝箱预览、积分排行弹窗；只围绕都城攻占资源奖励。</td></tr>
+        <tr><td><b>攻城掠地</b></td><td>战场小地图、个人积分卡、国家积分卡、倒计时；点击积分卡可打开对应弹窗。</td><td><b>不显示</b>大宝箱与领取宝箱按钮；宝箱只做战斗期预览。</td></tr>
+        <tr><td><b>烽火连城</b></td><td>与攻城掠地战斗期一致。</td><td><b>额外显示</b>烽火主题火焰、狼烟、暗红氛围；国家积分参数按烽火期配置。</td></tr>
+      </tbody>
+    </table>
 
-    <div class="doc-h3"><span>3.6 领取宝箱</span></div>
-    <p class="doc-p">领奖期结算动画播放完毕后，界面出现<span class="doc-hl">领取宝箱</span>按钮，点击后宝箱直接<span class="doc-hl">入库并跳转至宝箱界面</span>。回到主界面后，按钮保留为"前往宝箱界面"，方便重复进入开启。</p>
+    <div class="doc-h3"><span>3.6 结算 / 领奖期主界面</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="setSeasonDay(3); jumpScene('main-settlement')">↗ 开疆拓土结算期</button>
+      <button class="doc-jump-btn" onclick="setSeasonDay(6); jumpScene('main-settlement')">↗ 攻城掠地结算期</button>
+      <button class="doc-jump-btn" onclick="setSeasonDay(14); jumpScene('main-settlement')">↗ 烽火连城结算期</button>
+    </div>
+    <div class="doc-note blue">可见范围：三类活动的结算 / 领奖期（22:00–次日04:00）均可见，但开疆拓土没有积分宝箱结算。</div>
+    <table class="doc-table">
+      <thead><tr><th>活动类型</th><th>结算 / 领奖期显示内容</th><th>不显示 / 差异</th></tr></thead>
+      <tbody>
+        <tr><td><b>开疆拓土</b></td><td>战场小地图、已攻下城池状态、国库存入提示、都城详情 / 史记入口。</td><td><b>不显示</b>宝箱主视觉、宝箱结算动画、领取宝箱按钮、积分卡。</td></tr>
+        <tr><td><b>攻城掠地</b></td><td>战场小地图、个人/国家最终积分卡、大宝箱、宝箱结算动画、领取宝箱按钮；都城资源可领状态仍在地图上独立显示。</td><td>都城攻占资源领取与宝箱领取是两套入口：城池元宝气泡领取资源，大宝箱领取宝箱。</td></tr>
+        <tr><td><b>烽火连城</b></td><td>与攻城掠地结算期一致。</td><td><b>额外显示</b>烽火主题氛围；宝箱品质按烽火期国家积分配置计算。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="doc-h3"><span>3.7 都城详情 / 史记弹窗</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="openCapitalModal(5)">↗ 都城详情弹窗</button>
+      <button class="doc-jump-btn" onclick="openCapitalHistoryModal(1)">↗ 都城史记弹窗</button>
+      <button class="doc-jump-btn" onclick="openModal('modal-nation-kill')">↗ 本国积分占比</button>
+    </div>
+    <div class="doc-note blue">可见范围：三类活动均可见；只要主界面展示战场小地图，点击城池节点即可打开都城详情。都城详情底部始终有<b>前往都城</b>按钮，用于跳转到 SLG 大地图的该城位置，不等同于领取资源。</div>
+    <table class="doc-table">
+      <thead><tr><th>城池情况</th><th>出现阶段</th><th>都城详情显示信息</th><th>可操作</th></tr></thead>
+      <tbody>
+        <tr><td><b>我方都城 · 未开战</b></td><td>准备期</td><td>城池名、我方归属、未开战状态、防守成功后入国库的资源类型提示。</td><td>前往都城；无个人领取框。</td></tr>
+        <tr><td><b>我方都城 · 战斗中未决</b></td><td>战斗期</td><td>城池名、我方归属、战斗进行中状态；不展示防守成功结果。</td><td>前往都城；无个人领取框。</td></tr>
+        <tr><td><b>我方都城 · 防守成功</b></td><td>结算期</td><td>防守成功结果、国库收入资源类型；资源进入国库，玩家不个人分配。</td><td>前往都城；可通过“...”查看史记。</td></tr>
+        <tr><td><b>他国都城 · 未开战</b></td><td>准备期</td><td>城池名、他国归属、可掠夺资源类型提示；不显示敌方玩家分配信息。</td><td>前往都城；无个人领取框。</td></tr>
+        <tr><td><b>他国都城 · 战斗中</b></td><td>战斗期</td><td>战斗进行中状态、攻下后我方可按个人积分占比分配资源的预览入口。</td><td>前往都城；可查看本国积分占比。</td></tr>
+        <tr><td><b>他国都城 · 被我方攻下</b></td><td>战斗期 / 结算期</td><td>今日攻占结果、资源总类型、个人可分得资源；未领时显示高亮领取框，已领后置灰显示已领取。</td><td>点击领取框领取资源；前往都城；可查看史记。</td></tr>
+        <tr><td><b>他国都城 · 被其它国家攻下</b></td><td>战斗期 / 结算期</td><td>攻占结果、资源已结算提示；不展示敌方玩家分配明细。</td><td>前往都城；可查看史记；无个人领取框。</td></tr>
+        <tr><td><b>中立都城 · 未开战</b></td><td>准备期 / 战斗期未决</td><td>无主归属、攻下后国库存入元宝 / 粮食 / 银币、国库每4天分红提示。</td><td>前往都城；无个人领取框。</td></tr>
+        <tr><td><b>中立都城 · 被攻下</b></td><td>战斗期 / 结算期</td><td>胜方攻下结果、攻下后国库存入资源类型、国库每4天分红提示。</td><td>前往都城；可查看史记；无个人领取框。</td></tr>
+      </tbody>
+    </table>
     <ul class="doc-ul">
-      <li>玩家可存放不开，活动过期后宝箱同样保留在宝箱界面</li>
+      <li><span class="doc-hl">都城史记弹窗</span>：通过都城详情中的“...”进入；标题格式为“xx·史记”；列表展示本赛季该城历次攻占时间、攻占国家和右侧胜利国家标识。</li>
+      <li><span class="doc-hl">史记为空</span>：本赛季没有攻占记录时，显示“本赛季该城暂无攻占记录”。</li>
+      <li><span class="doc-hl">本国积分占比弹窗</span>：仅用于说明非中立都城个人资源分配比例；展示本国成员个人积分、排名和占比，底部固定显示玩家本人。</li>
+      <li><span class="doc-hl">前往都城按钮</span>：所有都城详情弹窗底部都显示；点击后关闭弹窗并跳转到 SLG 大地图对应都城，资源领取仍需点击弹窗中的领取区域。</li>
+    </ul>
+
+    <div class="doc-h3"><span>3.8 个人 / 国家积分弹窗</span></div>
+    <div class="doc-note blue">可见范围：仅在攻城掠地 / 烽火连城的战斗期和结算期可见；开疆拓土不显示该弹窗。</div>
+    <p class="doc-p">点击个人 / 国家积分卡片后弹出对应面板（参考 King Shot 得分奖励面板），弹窗结构如下：</p>
+    <ul class="doc-ul">
+      <li>顶部金色标题栏 + 关闭按钮。</li>
+      <li>双页签：<span class="doc-hl">得分排行</span> 和 <span class="doc-hl">奖励区间</span>。</li>
+      <li>排行榜中，顶3名金银铜高亮；我方/我的条目用蓝色高亮。</li>
+      <li>奖励区间中，当前档位行<span class="doc-hl">绿色高亮</span>并标注“← 当前档位”。</li>
+      <li>弹窗底部<span class="doc-hl">固定吸附当前玩家积分与排名</span>（参考 King Shot）。</li>
+    </ul>
+
+    <div class="doc-h3"><span>3.9 规则说明弹窗</span></div>
+    <div class="doc-note blue">可见范围：三类活动的准备期、战斗期、结算期都可通过右上角 i 按钮打开。</div>
+    <table class="doc-table">
+      <thead><tr><th>活动类型</th><th>规则弹窗显示内容</th></tr></thead>
+      <tbody>
+        <tr><td><b>开疆拓土</b></td><td>只展示“攻占都城”规则，隐藏个人积分 / 国家积分 / 宝箱相关页签，避免误导玩家以为本阶段有积分宝箱。</td></tr>
+        <tr><td><b>攻城掠地</b></td><td>展示完整规则，页签顺序为：个人积分 → 国家积分 → 攻占都城。</td></tr>
+        <tr><td><b>烽火连城</b></td><td>展示完整规则，规则结构同攻城掠地；国家积分参数按烽火期配置说明。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="doc-h3"><span>3.10 领取宝箱</span></div>
+    <div class="doc-note blue">可见范围：仅在<b>攻城掠地 / 烽火连城</b>的结算 / 领奖期中，宝箱结算动画完成后出现；开疆拓土不显示。</div>
+    <p class="doc-p">结算动画播放完毕后，界面出现<span class="doc-hl">领取宝箱</span>按钮，点击后宝箱直接<span class="doc-hl">入库并跳转至宝箱界面</span>。回到主界面后，按钮保留为“前往宝箱界面”，方便重复进入开启。</p>
+    <ul class="doc-ul">
+      <li>宝箱领取只处理积分宝箱奖励；都城攻占资源仍通过地图上的城池元宝气泡和都城详情弹窗领取。</li>
+      <li>玩家可存放不开，活动过期后宝箱同样保留在宝箱界面。</li>
     </ul>
 
     <hr class="doc-divider">
@@ -4535,6 +5300,82 @@ body.stage-idle .main-stage::after {
 
     </div><!-- /split-hidden chest -->
 
+    <hr class="doc-divider">
+
+    <a class="doc-anchor" id="doc-animation"></a>
+    <div class="doc-h2">
+      <span><span class="doc-section-num">五</span>动效需求</span>
+      <button class="doc-jump-btn" onclick="setupCityDemo(6, 'preview')">↗ 跳转活动主界面</button>
+    </div>
+    <div class="doc-note blue">本章为动效制作独立说明，不要求先阅读上文规则即可理解。下方已按“赛季阶段 / 地图状态 / 点击反馈 / 积分卡 / 宝箱结算”拆清状态、触发条件与播放方式；每个演示按钮都会重置动画状态，重复点击可再次播放。</div>
+
+    <div class="doc-h3"><span>5.1 赛季阶段动效</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="setupCityDemo(3, 'preview')">↗ 开疆拓土界面</button>
+      <button class="doc-jump-btn" onclick="setupCityDemo(6, 'battle')">↗ 攻城掠地界面</button>
+      <button class="doc-jump-btn" onclick="setupCityDemo(14, 'battle')">↗ 烽火连城界面</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoCityKaijiangAnim()">▶ 播放开疆拓土</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoCityGongchengAnim()">▶ 播放攻城掠地</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoCityFenghuoAnim()">▶ 播放烽火连城</button>
+    </div>
+    <ul class="doc-ul">
+      <li><b>开疆拓土</b>：地图以大量中立都城为主；中立都城依次点亮，可攻占城池使用金色描边呼吸；已攻下城池出现对勾；中立城奖励进入国库，不显示个人领奖气泡。</li>
+      <li><b>攻城掠地</b>：地图进入正式战场状态；交战城池使用红 / 橙边框闪烁；已结束战斗的城池停止闪烁并显示归属色与对勾；积分卡刷新时数字滚动。</li>
+      <li><b>烽火连城</b>：主界面增加暗红渐变与烽火氛围层；城名有金色扫光与火焰循环；火焰摇曳、狼烟飘散；国家积分提升时出现短暂金色爆点。</li>
+    </ul>
+
+    <div class="doc-h3"><span>5.2 战场地图状态动效</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="setupCityDemo(6, 'battle')">↗ 战斗地图</button>
+      <button class="doc-jump-btn" onclick="setupCityDemo(6, 'battle')">↗ 资源可领地图</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoCityMapStateAnim()">▶ 播放地图状态变化</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoCapitalCaptureAnim()">▶ 播放攻占成功状态</button>
+    </div>
+    <ul class="doc-ul">
+      <li><b>中立 / 未开战</b>：城池为米黄色中立底色，无对勾、无闪烁；用于开疆拓土中尚未被攻占的都城。</li>
+      <li><b>已归属</b>：按魏 / 蜀 / 吴显示红 / 绿 / 蓝归属色；归属变化时城池先轻微放大，再以新颜色落定。</li>
+      <li><b>开始交战</b>：进入战斗中的城池出现红橙描边、外发光闪烁与火焰燃烧效果，提示该点正在争夺。</li>
+      <li><b>结束交战</b>：闪烁收束，城池切换到胜方归属色；右上角对勾落下，表示该城本轮战斗已结束。</li>
+      <li><b>我方攻占成功</b>：城池金色闪光，随后落下战旗 / 对勾；如该城产生可领取个人资源，300ms 后弹出元宝气泡并进入呼吸状态。</li>
+      <li><b>他国攻占成功</b>：城池切换为胜方归属色，使用红色短促爆点提示；不出现奖励气泡。</li>
+      <li><b>可领取资源</b>：只在我方攻占非中立都城且奖励未领时出现；气泡上下浮动并有金色脉冲，领取后切换回对勾。</li>
+    </ul>
+
+    <div class="doc-h3"><span>5.3 点击城池与资源领取动效</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="setupCityDemo(6, 'battle')">↗ 资源可领地图</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoCityClickAnim()">▶ 播放点击都城</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoCapitalClaimAnim()">▶ 播放领取资源</button>
+    </div>
+    <ul class="doc-ul">
+      <li><b>点击普通都城</b>：节点 100ms 下压回弹，都城详情弹窗从该城位置感知放大到屏幕中心。</li>
+      <li><b>点击可领奖都城</b>：节点下压时，元宝气泡先闪光一次；弹窗打开后，资源数量从 0 滚动到本城可领取数量。</li>
+      <li><b>领取资源</b>：点击弹窗内领取区域后，气泡放大、收缩并消失；3~6 个资源粒子飞向资源栏；出现领取 toast；地图状态从元宝气泡切换为对勾。</li>
+    </ul>
+
+    <div class="doc-h3"><span>5.4 积分卡与排行弹窗动效</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="showCityModalOnly('modal-nation')">↗ 国家积分弹窗</button>
+      <button class="doc-jump-btn" onclick="showCityModalOnly('modal-personal')">↗ 个人积分弹窗</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoScoreCardAnim()">▶ 播放积分卡刷新</button>
+    </div>
+    <ul class="doc-ul">
+      <li><b>国家积分卡</b>：总分数字滚动刷新，占领行有绿色扫过；宝箱品质预览按当前档位染色点亮。</li>
+      <li><b>个人积分卡</b>：公式项逐项滚动，名次短促跳动，宝箱数量缩放强调。</li>
+    </ul>
+
+    <div class="doc-h3"><span>5.5 领奖期宝箱结算动效</span></div>
+    <div class="doc-action-row">
+      <button class="doc-jump-btn" onclick="setupCityDemo(6, 'settlement')">↗ 领奖期宝箱</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoSettlementChestAnim()">▶ 播放宝箱结算</button>
+      <button class="doc-jump-btn doc-play-btn" onclick="demoRewardChestToVaultAnim()">▶ 播放领取后入库</button>
+    </div>
+    <ul class="doc-ul">
+      <li><b>宝箱待领取</b>：领奖期大宝箱保持悬浮，光晕呼吸，领取按钮温和脉冲。</li>
+      <li><b>点击宝箱结算</b>：国家奖励位置的小宝箱飞到下方大宝箱；大宝箱按品质染色；个人积分卡发出数量粒子；完成后大宝箱震动并扩散光圈。</li>
+      <li><b>领取后入库</b>：宝箱缩小为小图标飞向宝箱仓库入口 / 右侧；按钮变为“前往宝箱界面”；已领取状态不重复播放结算动效。</li>
+    </ul>
+
   </div><!-- /doc-body -->
 </div><!-- /doc-panel -->
 
@@ -4553,6 +5394,7 @@ function openModal(id) {
   document.getElementById(id).classList.add('active');
   if (id === 'modal-nation') setActiveSceneChip('modal-nation');
   else if (id === 'modal-personal') setActiveSceneChip('modal-personal');
+  else if (id === 'modal-nation-kill' && typeof renderNationKillModal === 'function') renderNationKillModal();
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove('active');
@@ -4902,6 +5744,7 @@ function setPhase(phase) {
     refs.countdownPrefix.textContent = '结算期 · 距下次开战';
     setActiveSceneChip('main-settlement');
     resetSettlementState();
+    renderMainMap('settlement');
   } else if (demoState.phase === 'battle') {
     refs.countdownPrefix.textContent = '战斗进行中 · 距结算';
     setActiveSceneChip('main-battle');
@@ -5432,11 +6275,205 @@ var PREVIEW_OCCUPATION = ['wei','wei','wu','wu','shu','shu','wei','wei','shu'];
 var BATTLE_OCCUPATION  = ['wei','wei','wu','wu','shu','shu','wei','wei','neutral'];
 var BATTLE_FLICKER_IDX = [6, 8]; // 徐州、苍梧 交战中
 
+/* ─── 都城单独奖励：数据模型（新增） ─── */
+var MY_NATION = 'wei';
+var NATION_NAME_CN = { wei: '魏国', shu: '蜀国', wu: '吴国' };
+var CAP_RESOURCE_KEYS = ['yuanbao', 'grain', 'silver'];
+var CAP_RESOURCE_META = {
+  yuanbao: { label: '元宝', short: '元', cls: 'yuanbao' },
+  grain:   { label: '粮食', short: '粮', cls: 'grain' },
+  silver:  { label: '银币', short: '银', cls: 'silver' }
+};
+// 每座都城可被掠夺的资源数（沿用老掠夺机制的产出值，本 demo 写死示例值）
+var CITY_LOOT_REWARDS = [
+  { yuanbao: 800,  grain:  80000, silver: 160000 },
+  { yuanbao: 1500, grain: 150000, silver: 300000 },
+  { yuanbao: 1200, grain: 120000, silver: 240000 },
+  { yuanbao: 600,  grain:  60000, silver: 120000 },
+  { yuanbao: 700,  grain:  70000, silver: 140000 },
+  { yuanbao: 500,  grain:  50000, silver: 100000 },
+  { yuanbao: 2000, grain: 200000, silver: 400000 },
+  { yuanbao: 1800, grain: 180000, silver: 360000 },
+  { yuanbao: 1600, grain: 160000, silver: 320000 }
+];
+// 兼容旧演示函数：元宝值仍可单独读取
+var CITY_LOOT_GOLD = CITY_LOOT_REWARDS.map(function(r) { return r.yuanbao; });
+var CITY_SEASON_HISTORY = {
+  1: [
+    { time: '1年·春', winner: 'wei', prev: 'neutral' },
+    { time: '1年·夏', winner: 'wu',  prev: 'wei' },
+    { time: '1年·冬', winner: 'wei', prev: 'wu' }
+  ],
+  5: [
+    { time: '1年·夏', winner: 'shu', prev: 'wu' },
+    { time: '1年·冬', winner: 'wei', prev: 'shu' }
+  ],
+  8: [
+    { time: '1年·春', winner: 'wei', prev: 'neutral' },
+    { time: '1年·夏', winner: 'shu', prev: 'wei' },
+    { time: '1年·冬', winner: 'wei', prev: 'shu' }
+  ]
+};
+// 战斗期结果：null = 未决/仍在交战；'wei'/'shu'/'wu' = 今日该城已被该国攻下
+// 战斗期不展示“防守成功”；演示仅保留永昌(5) 我方攻占蜀国都城且未领
+var BATTLE_RESULT = [
+  null, null, null, null, null, 'wei', null, null, null
+];
+// 战斗期"我方已攻占敌城但未领奖"的都城下标（用于金色脉冲提示）
+var BATTLE_CLAIMED_STATE = { 5: false };
+function getBattleClaimedSet() {
+  return BATTLE_CLAIMED_STATE;
+}
+// 结算期结果：未被攻下的中立都城仍为 'neutral'（未发生战斗 = 不打勾）
+var SETTLEMENT_RESULT = ['wei','wei','wu','wu','shu','shu','wei','wei','shu'];
+// 结算期"我方已打下、奖励是否已领"
+var SETTLEMENT_CLAIMED = { 0: false, 1: true, 6: true, 7: true };
+
+/* ─── 开疆拓土（D2–D4）专用演示数据 ─── */
+// 准备期：仅本都有主，其余 6 座为中立
+var KAIJIANG_PREVIEW_OCC    = ['wei','neutral','wu','neutral','neutral','shu','wei','neutral','neutral'];
+// 战斗期中（演示）：部分中立都城被攻下，未发生战斗的仍为 neutral；null = 仍在交战
+var KAIJIANG_BATTLE_RESULT  = [null, 'wei', null, 'wu', null, null, null, null, 'wei'];
+// 结算期（演示）：未被攻下的中立都城保持 'neutral'（不打勾）
+var KAIJIANG_SETTLEMENT     = ['wei','wei','wu','wu','neutral','shu','wei','neutral','wei'];
+var KAIJIANG_BATTLE_CLAIMED = { 1: false, 8: false };
+var KAIJIANG_SETTLEMENT_CLAIMED = { 1: true, 8: false };
+
+/* 取当前阶段下某座都城的「原归属」（准备期颜色） */
+function getCityPrevOwn(idx) {
+  if (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang') {
+    return KAIJIANG_PREVIEW_OCC[idx];
+  }
+  return PREVIEW_OCCUPATION[idx];
+}
+
+// 本国杀敌积分（魏国，含玩家本人）
+var NATION_KILL_RANK = [
+  { name: '铁血战神', avatar: '👑', score: 48200 },
+  { name: '沙场老将', avatar: '🗡️', score: 39500 },
+  { name: '破阵英雄', avatar: '🛡️', score: 31800 },
+  { name: '锐矢猎人', avatar: '🏹', score: 22400 },
+  { name: '奇术师',   avatar: '🔮', score: 18900 },
+  { name: '我',       avatar: '⭐', score: 18500, self: true },
+  { name: '刀锋游侠', avatar: '⚔️', score: 16300 },
+  { name: '龙骑先锋', avatar: '🐲', score: 14750 },
+  { name: '疾风传令', avatar: '🪃', score: 12400 },
+  { name: '暗影刺客', avatar: '🗡️', score: 10200 },
+  { name: '铁壁守卫', avatar: '🛡️', score: 8600 }
+];
+function getNationTotalKill() {
+  return NATION_KILL_RANK.reduce(function(s, p) { return s + p.score; }, 0);
+}
+function getMyKillShare() {
+  var me = NATION_KILL_RANK.find(function(p) { return p.self; });
+  if (!me) return 0;
+  return me.score / getNationTotalKill();
+}
+function getCityLootRewards(idx) {
+  var r = CITY_LOOT_REWARDS[idx] || CITY_LOOT_REWARDS[0];
+  return { yuanbao: r.yuanbao || 0, grain: r.grain || 0, silver: r.silver || 0 };
+}
+function scaleCityRewards(rewards, ratio) {
+  return CAP_RESOURCE_KEYS.reduce(function(out, key) {
+    out[key] = Math.round((rewards[key] || 0) * ratio);
+    return out;
+  }, {});
+}
+function getMyCapitalRewards(idx) {
+  return scaleCityRewards(getCityLootRewards(idx), getMyKillShare());
+}
+function getMyCapitalReward(idx) {
+  return getMyCapitalRewards(idx).yuanbao;
+}
+function formatCapResourceAmount(n) {
+  if (n >= 10000) {
+    var v = n / 10000;
+    return (Math.abs(v - Math.round(v)) < 0.01 ? String(Math.round(v)) : v.toFixed(1)) + '万';
+  }
+  return n.toLocaleString();
+}
+function capResourceItemHtml(key, num) {
+  var meta = CAP_RESOURCE_META[key];
+  if (!meta) return '';
+  return '<div class="cap-resource-item cap-res-' + meta.cls + '">' +
+    '<div class="cap-resource-icon">' + meta.short + '</div>' +
+    '<div class="cap-resource-name">' + meta.label + '</div>' +
+    '<div class="cap-resource-count">×' + formatCapResourceAmount(num || 0) + '</div>' +
+  '</div>';
+}
+function resourceGridHtml(rewards, big, keys) {
+  var list = keys || CAP_RESOURCE_KEYS;
+  return '<div class="cap-resource-grid' + (big ? ' big' : '') + '">' +
+    list.map(function(key) { return capResourceItemHtml(key, rewards[key]); }).join('') +
+  '</div>';
+}
+function rewardSummaryText(rewards, keys) {
+  return (keys || CAP_RESOURCE_KEYS).map(function(key) {
+    return CAP_RESOURCE_META[key].label + '×' + formatCapResourceAmount(rewards[key] || 0);
+  }).join('、');
+}
+function getCapitalHistoryRecords(idx) {
+  var cityName = MAIN_MAP_CITIES[idx].name;
+  return (CITY_SEASON_HISTORY[idx] || []).map(function(item) {
+    var winnerName = NATION_NAME_CN[item.winner] || '未知国家';
+    var text = item.prev === 'neutral'
+      ? '<b>' + winnerName + '</b>开疆攻下 <b>' + cityName + '</b>'
+      : '<b>' + winnerName + '</b>夺取 <b>' + cityName + '</b>';
+    return { time: item.time, text: text, winner: item.winner };
+  });
+}
+
+/* 当前点击的都城下标（用于 modal-capital 内部按钮回调） */
+var capitalModalCityIdx = -1;
+
+/* 取当前阶段下某座都城的归属状态：null/未决 | 'wei'/'shu'/'wu' */
+function getCityWonBy(idx, phase) {
+  var isKj = (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang');
+  var raw;
+  if (isKj) {
+    if (phase === 'settlement') raw = KAIJIANG_SETTLEMENT[idx];
+    else if (phase === 'battle') raw = KAIJIANG_BATTLE_RESULT[idx];
+    else raw = null;
+  } else {
+    if (phase === 'settlement') raw = SETTLEMENT_RESULT[idx];
+    else if (phase === 'battle') raw = BATTLE_RESULT[idx];
+    else raw = null;
+  }
+  // 中立城未发生战斗 → 视同 null（不打勾、不出现「已被攻下」提示）
+  if (raw === 'neutral') return null;
+  return raw || null;
+}
+/* 取该都城对玩家是否"已领"（仅在 wonBy === MY_NATION 时有意义） */
+function getCityClaimed(idx, phase) {
+  var isKj = (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang');
+  if (isKj) {
+    if (phase === 'settlement') return !!KAIJIANG_SETTLEMENT_CLAIMED[idx];
+    if (phase === 'battle')     return !!KAIJIANG_BATTLE_CLAIMED[idx];
+    return false;
+  }
+  if (phase === 'settlement') return !!SETTLEMENT_CLAIMED[idx];
+  if (phase === 'battle')     return !!getBattleClaimedSet()[idx];
+  return false;
+}
+
 function renderMainMap(phase) {
   var stage = document.getElementById('main-map-stage');
   if (!stage) return;
-  var occ = (phase === 'battle') ? BATTLE_OCCUPATION : PREVIEW_OCCUPATION;
-  var flicker = (phase === 'battle') ? BATTLE_FLICKER_IDX : [];
+  var isKaijiangStage = (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang');
+  // 基础占领：开疆拓土阶段使用专用表（大量中立）；其它阶段按另外逻辑
+  var occ;
+  if (isKaijiangStage) {
+    if (phase === 'settlement') occ = KAIJIANG_SETTLEMENT.slice();
+    else if (phase === 'battle') {
+      occ = KAIJIANG_PREVIEW_OCC.slice();
+      KAIJIANG_BATTLE_RESULT.forEach(function(w, i) { if (w) occ[i] = w; });
+    } else occ = KAIJIANG_PREVIEW_OCC.slice();
+  } else if (phase === 'settlement') occ = SETTLEMENT_RESULT.slice();
+  else if (phase === 'battle') {
+    occ = BATTLE_OCCUPATION.slice();
+    BATTLE_RESULT.forEach(function(w, i) { if (w) occ[i] = w; });
+  } else occ = PREVIEW_OCCUPATION.slice();
+  var flicker = (phase === 'battle' && !isKaijiangStage) ? BATTLE_FLICKER_IDX.filter(function(i) { return !BATTLE_RESULT[i]; }) : [];
   var isFenghuo = (typeof seasonState !== 'undefined' && seasonState.stage === 'fenghuo');
   // 主屏地图标题随阶段切换
   var title = document.getElementById('main-map-title');
@@ -5449,12 +6486,22 @@ function renderMainMap(phase) {
     el.style.left = c.left + '%';
     el.style.top  = c.top  + '%';
     el.textContent = c.short;
-    el.title = (isFenghuo ? '烽火都城 · ' : '点击进入 SLG 大地图 · ') + c.name + (isFenghuo ? '（积分 ×3）' : '');
+    el.title = (isFenghuo ? '烽火都城 · ' : '都城 · ') + c.name + (isFenghuo ? '（烽火期 · 国家积分增幅由数值配置）' : '');
+    // ✓ 标识：该都城已被任意一方打下（结算期=全部，战斗期=已被攻下的）
+    var wonBy = getCityWonBy(i, phase);
+    var prevOwn = getCityPrevOwn(i);
+    if (wonBy) {
+      var check = document.createElement('span');
+      check.className = 'mm-city-check';
+      var isUnclaimed = (wonBy === MY_NATION && prevOwn !== 'neutral' && wonBy !== prevOwn && !getCityClaimed(i, phase));
+      // 已结束的都城显示打勾；我方攻下非中立都城且未领奖时显示奖励气泡（提示「可点击领奖」）
+      check.textContent = isUnclaimed ? '元' : '✓';
+      el.appendChild(check);
+      if (isUnclaimed) el.classList.add('unclaimed-mine');
+    }
     el.addEventListener('click', function(ev) {
       ev.stopPropagation();
-      if (typeof showToast === 'function') {
-        showToast((isFenghuo ? '跳转至 SLG 大地图 · 烽火都城 · ' : '跳转至 SLG 大地图 · ') + c.name);
-      }
+      openCapitalModal(i);
     });
     var lab = document.createElement('span');
     lab.className = 'mm-city-label';
@@ -5462,6 +6509,286 @@ function renderMainMap(phase) {
     el.appendChild(lab);
     stage.appendChild(el);
   });
+}
+
+/* ─── 都城奖励弹窗：根据阶段+归属动态渲染 ─── */
+function openCapitalModal(idx) {
+  capitalModalCityIdx = idx;
+  renderCapitalModal();
+  var ov = document.getElementById('modal-capital');
+  if (ov) ov.classList.add('active');
+}
+/* 公共：渲染一行 元宝×N（兼容旧演示） */
+function yuanbaoRowHtml(n, big) {
+  return resourceGridHtml({ yuanbao: n }, big, ['yuanbao']);
+}
+/* 取该都城已被打下时归属变更文案：今日该城战斗结束后才展示；战斗期不展示防守成功 */
+function getCityChangeText(idx, wonBy, phase) {
+  if (!wonBy) return '';
+  var prevOwn = getCityPrevOwn(idx);
+  var ys = (typeof dayToYearSeason === 'function' && typeof seasonState !== 'undefined')
+    ? dayToYearSeason(seasonState.day)
+    : '一年·春';
+  var cityName = MAIN_MAP_CITIES[idx].name;
+  if (prevOwn === 'neutral') {
+    return ys + '，<b>' + NATION_NAME_CN[wonBy] + '</b>攻占了中立都城 <b>' + cityName + '</b>';
+  }
+  if (wonBy === prevOwn) {
+    return phase === 'settlement'
+      ? ys + '，<b>' + NATION_NAME_CN[wonBy] + '</b>防守 <b>' + cityName + '</b> 成功'
+      : '';
+  }
+  return ys + '，<b>' + NATION_NAME_CN[wonBy] + '</b>攻占了 <b>' + cityName + '</b>';
+}
+function capitalChangeRowHtml(idx, wonBy, phase) {
+  var text = getCityChangeText(idx, wonBy, phase);
+  if (!text) return '';
+  return '<div class="cap-change-row">' +
+    '<div class="cap-change-text">' + text + '</div>' +
+    '<button class="cap-history-btn" onclick="openCapitalHistoryModal(' + idx + ')">...</button>' +
+  '</div>';
+}
+function openCapitalHistoryModal(idx) {
+  var city = MAIN_MAP_CITIES[idx];
+  var title = document.getElementById('cap-history-title');
+  var body = document.getElementById('cap-history-body');
+  if (!city || !body) return;
+  if (title) title.textContent = city.name + '·史记';
+  var rows = getCapitalHistoryRecords(idx);
+  body.innerHTML = rows.length ?
+    '<div class="cap-history-list">' + rows.map(function(row) {
+      var winnerShort = (NATION_NAME_CN[row.winner] || '未知').replace('国', '');
+      return '<div class="cap-history-item">' +
+        '<div class="cap-history-time">' + row.time + '</div>' +
+        '<div class="cap-history-text">' + row.text + '</div>' +
+        '<div class="cap-history-nation own-' + row.winner + '"><span>' + winnerShort + '</span></div>' +
+      '</div>';
+    }).join('') + '</div>' :
+    '<div class="cap-history-empty">本赛季该城暂无攻占记录</div>';
+  openModal('modal-capital-history');
+}
+
+function renderCapitalModal() {
+  var idx = capitalModalCityIdx;
+  if (idx < 0 || idx >= MAIN_MAP_CITIES.length) return;
+  var city = MAIN_MAP_CITIES[idx];
+  var phase = demoState.phase;
+  var lootRewards = getCityLootRewards(idx);
+  var wonBy = getCityWonBy(idx, phase);
+  var claimed = getCityClaimed(idx, phase);
+  var isFenghuo = (typeof seasonState !== 'undefined' && seasonState.stage === 'fenghuo');
+  var prevOwn = getCityPrevOwn(idx);
+  var isNeutralCity = (prevOwn === 'neutral');
+
+  var titleEl = document.getElementById('cap-modal-title');
+  if (titleEl) titleEl.textContent = (isFenghuo ? '烽火 · ' : '') + city.name;
+
+  var body = document.getElementById('cap-modal-body');
+  var footer = document.getElementById('cap-modal-footer');
+  if (!body || !footer) return;
+  body.innerHTML = '';
+
+  // 头部：城池图标 + 名字 + 当前归属（仅国名，不显示阶段）+ 右侧状态徽章
+  var headOwn = wonBy || prevOwn;
+  var statusBadge;
+  if (phase === 'preview' || !wonBy) {
+    statusBadge = (phase === 'preview')
+      ? '<span class="cap-status-badge fighting" style="animation:none;background:linear-gradient(180deg,#9b8a4a,#5a4a18);">未开战</span>'
+      : '<span class="cap-status-badge fighting">战斗进行中</span>';
+  } else {
+    statusBadge = '<span class="cap-status-badge ended">战斗结束</span>';
+  }
+  var headHtml = '<div class="cap-city-head">' +
+    '<div class="cap-city-icon own-' + headOwn + '">' + city.short + '</div>' +
+    '<div class="cap-city-meta">' +
+      '<div class="cap-city-name">' + city.name + '</div>' +
+      '<div class="cap-city-sub">' + (NATION_NAME_CN[headOwn] || '无主') + '</div>' +
+    '</div>' +
+    statusBadge +
+  '</div>';
+  body.insertAdjacentHTML('beforeend', headHtml);
+
+  // 今日该城池战斗结束后，紧接 head 单独一行：归属变更信息 + 本赛季历史按钮
+  var changeRow = wonBy ? capitalChangeRowHtml(idx, wonBy, phase) : '';
+  if (changeRow) body.insertAdjacentHTML('beforeend', changeRow);
+
+  // ───── 已被打下（战斗期或结算期，wonBy 已定）─────
+  if (wonBy) {
+    // 守城成功仅可能出现在结算期（占领国需持续防守满 2 小时）；战斗期不进入防守分支
+    var isSameOwner = (wonBy === prevOwn);
+    var isDefend = isSameOwner && (phase === 'settlement');
+    if (isNeutralCity) {
+      body.insertAdjacentHTML('beforeend',
+        '<div class="cap-loot-row is-result">' +
+          '<div class="cap-loot-label">' + (wonBy === MY_NATION ? '本方已攻占，攻下后国库存入' : '该中立都城已被攻占，攻下后国库存入') + '</div>' +
+          resourceGridHtml(lootRewards, true) +
+        '</div>' +
+        '<div class="cap-treasury-tip">国库每4天进行1次分红</div>');
+    } else if (isDefend) {
+      body.insertAdjacentHTML('beforeend',
+        '<div class="cap-loot-row is-result">' +
+          '<div class="cap-loot-label">' +
+            (wonBy === MY_NATION ? '本方防守成功，国库收入：' : '防守成功，国库收入：') +
+          '</div>' +
+          resourceGridHtml(lootRewards, true) +
+        '</div>');
+      // 防守成功无玩家提示（不重复说明）
+    } else if (isSameOwner) {
+      body.insertAdjacentHTML('beforeend',
+        '<div class="cap-rule-text">战斗期内不显示防守成功；该城当前仍由<b>' + NATION_NAME_CN[wonBy] + '</b>占领，22:00 结算后才判定是否防守成功。</div>');
+    } else {
+      body.insertAdjacentHTML('beforeend',
+        '<div class="cap-loot-row is-result">' +
+          '<div class="cap-loot-label">' +
+            (wonBy === MY_NATION ? '本方已攻占，个人分配资源' : '该都城已被攻占，资源已结算') +
+          '</div>' +
+          resourceGridHtml(lootRewards, true) +
+        '</div>');
+      if (wonBy === MY_NATION) {
+        var myReward = getMyCapitalRewards(idx);
+        if (claimed) {
+          // 已领：灰底"已领取"，可点击查看本国杀敌积分排行
+          body.insertAdjacentHTML('beforeend',
+            '<div class="cap-reward-box claimed" onclick="openModal(\'modal-nation-kill\')">' +
+              '<div class="cap-reward-box-title">已领取 · 个人已分得</div>' +
+              resourceGridHtml(myReward, false) +
+              '<div class="cap-reward-box-arrow">›</div>' +
+            '</div>');
+        } else {
+          // 未领：闪烁"点击领取"，点击直接领奖
+          body.insertAdjacentHTML('beforeend',
+            '<div class="cap-reward-box flashing" onclick="claimCapitalReward(' + idx + ')">' +
+              '<div class="cap-reward-box-title">点击领取·个人可分得</div>' +
+              resourceGridHtml(myReward, false) +
+            '</div>');
+        }
+      }
+    }
+    // 底部按钮始终是"前往都城"
+    footer.style.display = '';
+    var btn1 = document.getElementById('cap-go-btn');
+    btn1.className = 'cap-go-btn'; btn1.textContent = '前往都城';
+    return;
+  }
+
+  // ───── 未决（准备期 或 战斗期未攻下）─────
+  var isOwnSidePreview = (prevOwn === MY_NATION);
+  if (isOwnSidePreview) {
+    body.insertAdjacentHTML('beforeend',
+      '<div class="cap-loot-row">' +
+        '<div class="cap-loot-label">本方都城 · 防守成功后将存入国库</div>' +
+        resourceGridHtml(lootRewards, true) +
+      '</div>');
+  } else if (isNeutralCity) {
+    body.insertAdjacentHTML('beforeend',
+      '<div class="cap-loot-row">' +
+        '<div class="cap-loot-label">中立都城 · 攻下后国库存入</div>' +
+        resourceGridHtml(lootRewards, true) +
+      '</div>' +
+      '<div class="cap-treasury-tip">国库每4天进行1次分红</div>');
+  } else {
+    body.insertAdjacentHTML('beforeend',
+      '<div class="cap-loot-row">' +
+        '<div class="cap-loot-label">可掠夺资源</div>' +
+        resourceGridHtml(lootRewards, true) +
+      '</div>');
+  }
+
+  if (phase === 'battle' && !isOwnSidePreview && !isNeutralCity) {
+    var myReward2 = getMyCapitalRewards(idx);
+    body.insertAdjacentHTML('beforeend',
+      '<div class="cap-reward-box" onclick="openModal(\'modal-nation-kill\')">' +
+        '<div class="cap-reward-box-title">攻下都城后可获得</div>' +
+        resourceGridHtml(myReward2, false) +
+        '<div class="cap-reward-box-arrow">›</div>' +
+      '</div>');
+  } else if (isOwnSidePreview) {
+    body.insertAdjacentHTML('beforeend',
+      '<div class="cap-treasury-tip">22:00结算仍由本方占领时，资源存入国库</div>');
+  }
+
+  footer.style.display = '';
+  var btn2 = document.getElementById('cap-go-btn');
+  btn2.className = 'cap-go-btn'; btn2.textContent = '前往都城';
+}
+
+/* 点击闪烁的奖励框 → 直接领奖（三个阶段均适用） */
+function claimCapitalReward(idx) {
+  if (idx == null) idx = capitalModalCityIdx;
+  if (idx < 0) return;
+  var isKj = (typeof seasonState !== 'undefined' && seasonState.stage === 'kaijiang');
+  var wonBy = getCityWonBy(idx, demoState.phase);
+  var prevOwn = getCityPrevOwn(idx);
+  if (wonBy !== MY_NATION || prevOwn === 'neutral' || wonBy === prevOwn) {
+    if (typeof showToast === 'function') {
+      showToast('该都城奖励进入国库，不产生个人领取');
+    }
+    renderCapitalModal();
+    renderMainMap(demoState.phase);
+    return;
+  }
+  if (demoState.phase === 'settlement') {
+    if (isKj) KAIJIANG_SETTLEMENT_CLAIMED[idx] = true;
+    else SETTLEMENT_CLAIMED[idx] = true;
+  } else if (demoState.phase === 'battle') {
+    if (isKj) KAIJIANG_BATTLE_CLAIMED[idx] = true;
+    else { var s = getBattleClaimedSet(); s[idx] = true; }
+  }
+  if (typeof showToast === 'function') {
+    showToast('已领取 ' + rewardSummaryText(getMyCapitalRewards(idx)));
+  }
+  renderCapitalModal();
+  renderMainMap(demoState.phase);
+}
+
+function onCapitalFooterClick() {
+  // 始终是"前往都城" → 跳转 SLG 大地图
+  var idx = capitalModalCityIdx;
+  if (idx < 0) return;
+  closeModal('modal-capital');
+  if (typeof showToast === 'function') {
+    showToast('跳转至 SLG 大地图 · ' + MAIN_MAP_CITIES[idx].name);
+  }
+}
+
+/* ─── 本国杀敌积分弹窗（无分页 + 底部 sticky 自己） ─── */
+function renderNationKillModal() {
+  var listEl = document.getElementById('nation-kill-list');
+  var selfBar = document.getElementById('nk-self-bar');
+  if (!listEl) return;
+  var total = getNationTotalKill();
+  var sorted = NATION_KILL_RANK.slice().sort(function(a, b) { return b.score - a.score; });
+  listEl.innerHTML = sorted.map(function(p, i) {
+    var rank = i + 1;
+    var rankCls = (rank <= 3) ? ' rank-' + rank : '';
+    var selfCls = p.self ? ' self' : '';
+    var pct = ((p.score / total) * 100).toFixed(2) + '%';
+    var numStyle = (rank > 3) ? ' style="color:#aaa;"' : '';
+    return '<div class="rank-item' + rankCls + selfCls + '">' +
+      '<div class="rank-num"' + numStyle + '>' + rank + '</div>' +
+      '<div class="rank-avatar">' + p.avatar + '</div>' +
+      '<div class="rank-info">' +
+        '<div class="rank-name">' + p.name + (p.self ? '（我）' : '') + '</div>' +
+        '<div class="rank-score">杀敌积分：' + p.score.toLocaleString() + '</div>' +
+      '</div>' +
+      '<div class="rank-pct">' + pct + '</div>' +
+    '</div>';
+  }).join('');
+  // 底部 sticky 自己排行（仅显示积分+占比，元宝因每城产出不同不在这里展示）
+  if (selfBar) {
+    var meIdx = -1;
+    sorted.forEach(function(p, i) { if (p.self) meIdx = i; });
+    var me = sorted[meIdx] || NATION_KILL_RANK.find(function(p) { return p.self; });
+    var myPct = ((me.score / total) * 100).toFixed(2) + '%';
+    selfBar.innerHTML =
+      '<div class="rank-num">' + (meIdx + 1) + '</div>' +
+      '<div class="rank-avatar">' + me.avatar + '</div>' +
+      '<div class="rank-info">' +
+        '<div class="rank-name">我</div>' +
+        '<div class="rank-score">杀敌积分：' + me.score.toLocaleString() + '</div>' +
+      '</div>' +
+      '<div class="rank-pct">' + myPct + '</div>';
+  }
 }
 
 function renderRewardCards() {
@@ -5747,12 +7074,14 @@ function reopenSelectedChest() {
   cvOpenAgain();
 }
 
-/* ─── 帮助弹窗 ─── */
+/* 帮助弹窗 */
 function refreshHelpModalForStage() {
-  var isFh = (typeof seasonState !== 'undefined' && seasonState.stage === 'fenghuo');
+  var stage = (typeof seasonState !== 'undefined') ? seasonState.stage : 'gongcheng';
+  var isFh = (stage === 'fenghuo');
+  var isKj = (stage === 'kaijiang');
   var titleEl = document.getElementById('info-modal-title');
   var tabBtn  = document.getElementById('info-tab-btn-overview');
-  var label   = isFh ? '烽火连城' : '攻城掠地';
+  var label   = isFh ? '烽火连城' : (isKj ? '开疆拓土' : '攻城掠地');
   if (titleEl) titleEl.textContent = label;
   if (tabBtn)  tabBtn.textContent  = label;
   var mul = isFh ? 3 : 1;
@@ -5765,13 +7094,25 @@ function refreshHelpModalForStage() {
   if (c) c.textContent = fmt(8000 * mul);
   var note = document.getElementById('info-fenghuo-note');
   if (note) note.style.display = isFh ? '' : 'none';
+  // 开疆拓土：仅保留“攻占都城”一个 tab，其余隐藏
+  var tabsBox = document.querySelector('.info-modal-tabs');
+  if (tabsBox) {
+    var btns = tabsBox.querySelectorAll('.info-modal-tab');
+    btns.forEach(function(btn) {
+      var key = btn.getAttribute('data-info-tab');
+      btn.style.display = (isKj && key !== 'capital') ? 'none' : '';
+    });
+  }
 }
 
 function showHelpModal(tab) {
   if (refs.helpModalOverlay) refs.helpModalOverlay.classList.add('active');
   refreshHelpModalForStage();
-  switchInfoTab(tab || 'overview');
-  setActiveSceneChip('help-' + (tab || 'overview'));
+  // 开疆拓土：强制 tab 为"攻占都城"（其它 tab 在该阶段隐藏）
+  var stage = (typeof seasonState !== 'undefined') ? seasonState.stage : 'gongcheng';
+  var t = (stage === 'kaijiang') ? 'capital' : (tab || 'overview');
+  switchInfoTab(t);
+  setActiveSceneChip('help-' + t);
 }
 
 function closeHelpModal() {
@@ -5999,7 +7340,6 @@ function doQualityCharge() {
     demoState.chestState = 'quality-charged';
     demoState.animating = false;
     renderChestState();
-    showToast(QUALITY_TEXT[QUALITY_ORDER[demoState.qualityIndex]] + '宝箱品质已注入');
   });
 }
 
@@ -6432,13 +7772,15 @@ if (document.readyState === 'loading') {
 /* —— 赛季拖拽条：30 天 · 阶段映射（idle / gongcheng / dongzhuo / fenghuo） —— */
 var seasonState = { day: 1, stage: 'idle' };
 function dayToStage(d) {
-  if (d <= 3) return 'idle';
-  if (d <= 13) return 'gongcheng';
-  return 'fenghuo'; // D14 起（董卓之乱当日同时开启烽火连城）
+  if (d <= 1) return 'idle';
+  if (d <= 4) return 'kaijiang';   // D2–D4 开疆拓土（仅都城国库奖励，无宝箱体系）
+  if (d <= 13) return 'gongcheng'; // D5–D13 攻城掠地
+  return 'fenghuo';                // D14–D30 烽火连城
 }
 function stageMeta(stage) {
   return ({
     idle:      { title: '攻城掠地', cls: 'stage-idle' },
+    kaijiang:  { title: '开疆拓土', cls: 'stage-kaijiang' },
     gongcheng: { title: '攻城掠地', cls: 'stage-gongcheng' },
     fenghuo:   { title: '烽火连城', cls: 'stage-fenghuo' }
   })[stage] || { title: '攻城掠地', cls: 'stage-gongcheng' };
@@ -6457,7 +7799,7 @@ function setSeasonDay(day) {
   seasonState.stage = newStage;
   var meta = stageMeta(newStage);
   // 更新 body 阶段类
-  ['stage-idle','stage-gongcheng','stage-fenghuo'].forEach(function(c) {
+  ['stage-idle','stage-kaijiang','stage-gongcheng','stage-fenghuo'].forEach(function(c) {
     document.body.classList.remove(c);
   });
   document.body.classList.add(meta.cls);
@@ -6574,6 +7916,291 @@ function demoCvLevelup() {
     fromLevel: 6,
     toLevel: 7
   });
+}
+
+function replayCityClass(el, cls, duration) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  if (duration) {
+    setTimeout(function() {
+      if (el) el.classList.remove(cls);
+    }, duration);
+  }
+}
+
+function closeCityDocDemoLayers() {
+  closeOpenOverlay(true);
+  closeCvProbModal();
+  document.querySelectorAll('.modal-overlay.active').forEach(function(overlay) {
+    overlay.classList.remove('active');
+  });
+  if (refs.helpModalOverlay) refs.helpModalOverlay.classList.remove('active');
+  if (refs.rewardChestOverlay) refs.rewardChestOverlay.classList.remove('active');
+}
+
+function setupCityDemo(day, phase) {
+  closeCityDocDemoLayers();
+  var targetPhase = (phase === 'battle' || phase === 'settlement') ? phase : 'preview';
+  var targetDay = Math.max(1, Math.min(30, Math.round(day || 6)));
+  seasonState.day = targetDay;
+  seasonState.stage = dayToStage(targetDay);
+  var meta = stageMeta(seasonState.stage);
+
+  ['stage-idle','stage-kaijiang','stage-gongcheng','stage-fenghuo'].forEach(function(c) {
+    document.body.classList.remove(c);
+  });
+  document.body.classList.add(meta.cls);
+
+  var titleEl = document.getElementById('activity-title-text');
+  if (titleEl) titleEl.textContent = meta.title;
+  var sub = document.getElementById('activity-subtitle');
+  if (sub) sub.textContent = dayToYearSeason(targetDay) + ' · ' + meta.title;
+  var ssDay = document.getElementById('ss-head-day');
+  if (ssDay) ssDay.textContent = '第 ' + targetDay + ' 天 · ' + meta.title;
+
+  demoState.phase = targetPhase;
+  refs.body.classList.toggle('phase-settlement', targetPhase === 'settlement');
+  refs.body.classList.toggle('phase-battle', targetPhase === 'battle');
+  refs.body.classList.toggle('phase-preview', targetPhase === 'preview');
+
+  if (targetPhase === 'settlement') {
+    refs.countdownPrefix.textContent = '结算期 · 距下次开战';
+    resetSettlementState();
+    setActiveSceneChip('main-settlement');
+  } else if (targetPhase === 'battle') {
+    refs.countdownPrefix.textContent = '战斗进行中 · 距结算';
+    renderPreviewUi();
+    setActiveSceneChip('main-battle');
+  } else {
+    refs.countdownPrefix.textContent = '准备期 · 距开战';
+    renderPreviewUi();
+    setActiveSceneChip('main-preview');
+  }
+
+  renderMainMap(targetPhase);
+  renderRewardCards();
+  showScreen('screen-main');
+}
+
+function showCityModalOnly(modalId) {
+  setupCityDemo(6, 'settlement');
+  openModal(modalId);
+}
+
+function getMapCityNode(idx) {
+  return document.querySelectorAll('#main-map-stage .mm-city')[idx] || null;
+}
+
+function animateCityNumber(el, from, to, duration) {
+  if (!el) return;
+  var start = performance.now();
+  function step(now) {
+    var k = Math.min(1, (now - start) / duration);
+    var val = Math.round(from + (to - from) * k);
+    el.textContent = val.toLocaleString();
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function animateCapResourceCount(el, from, to, duration) {
+  if (!el) return;
+  var start = performance.now();
+  function step(now) {
+    var k = Math.min(1, (now - start) / duration);
+    var val = Math.round(from + (to - from) * k);
+    el.textContent = '×' + formatCapResourceAmount(val);
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function spawnYuanbaoParticlesFromElement(srcEl, count) {
+  if (!srcEl) return;
+  var src = srcEl.getBoundingClientRect();
+  var game = document.getElementById('game-container');
+  var gameRect = game ? game.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth };
+  var startX = src.left + src.width / 2;
+  var startY = src.top + src.height / 2;
+  var targetX = gameRect.left + gameRect.width - 34;
+  var targetY = gameRect.top + 34;
+  for (var i = 0; i < count; i++) {
+    (function(idx) {
+      setTimeout(function() {
+        var p = document.createElement('div');
+        p.className = 'demo-yuanbao-particle';
+        p.textContent = '元';
+        var sx = startX + (Math.random() - 0.5) * 24;
+        var sy = startY + (Math.random() - 0.5) * 20;
+        p.style.left = sx + 'px';
+        p.style.top = sy + 'px';
+        document.body.appendChild(p);
+        requestAnimationFrame(function() {
+          p.style.transform = 'translate(-50%,-50%) translate(' + (targetX - sx) + 'px,' + (targetY - sy) + 'px) scale(0.55)';
+          p.style.opacity = '0';
+        });
+        setTimeout(function() { if (p.parentNode) p.parentNode.removeChild(p); }, 720);
+      }, idx * 70);
+    })(i);
+  }
+}
+
+function spawnVaultFlyChest() {
+  if (!refs.chestWrapper) return;
+  var src = refs.chestWrapper.getBoundingClientRect();
+  var game = document.getElementById('game-container');
+  var gameRect = game ? game.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+  var startX = src.left + src.width / 2;
+  var startY = src.top + src.height / 2;
+  var endX = gameRect.left + gameRect.width - 42;
+  var endY = gameRect.top + gameRect.height - 66;
+  var fly = document.createElement('div');
+  fly.style.cssText = 'position:fixed;left:' + startX + 'px;top:' + startY + 'px;z-index:9999;font-size:34px;pointer-events:none;transform:translate(-50%,-50%) scale(1);transition:transform .72s cubic-bezier(.22,.72,.28,1),opacity .72s ease;filter:drop-shadow(0 0 14px rgba(255,210,90,.9));';
+  fly.textContent = '🎁';
+  document.body.appendChild(fly);
+  requestAnimationFrame(function() {
+    fly.style.transform = 'translate(-50%,-50%) translate(' + (endX - startX) + 'px,' + (endY - startY) + 'px) scale(0.42)';
+    fly.style.opacity = '0';
+  });
+  setTimeout(function() { if (fly.parentNode) fly.parentNode.removeChild(fly); }, 820);
+}
+
+function demoCityKaijiangAnim() {
+  KAIJIANG_SETTLEMENT_CLAIMED[8] = false;
+  setupCityDemo(3, 'preview');
+  replayCityClass(document.getElementById('main-map'), 'demo-city-panel-in', 700);
+  replayCityClass(document.getElementById('main-brief-rules'), 'demo-city-panel-in', 700);
+  document.querySelectorAll('#main-map-stage .mm-city').forEach(function(city, idx) {
+    if (city.classList.contains('own-neutral')) {
+      setTimeout(function() { replayCityClass(city, 'demo-city-light', 950); }, idx * 80);
+    }
+  });
+}
+
+function demoCityGongchengAnim() {
+  setupCityDemo(6, 'battle');
+  replayCityClass(document.getElementById('main-map'), 'demo-city-panel-in', 700);
+  BATTLE_FLICKER_IDX.forEach(function(idx) {
+    replayCityClass(getMapCityNode(idx), 'demo-city-battle', 1550);
+  });
+  replayCityClass(refs.rewardCardNation, 'demo-city-card-pulse', 950);
+  replayCityClass(refs.rewardCardPersonal, 'demo-city-card-pulse', 950);
+  animateCityNumber(document.getElementById('reward-nation-total'), 8000, 16000, 720);
+}
+
+function demoCityFenghuoAnim() {
+  setupCityDemo(14, 'battle');
+  replayCityClass(document.querySelector('.activity-title'), 'demo-city-title-sweep', 1200);
+  replayCityClass(document.getElementById('main-map'), 'demo-city-panel-in', 700);
+  document.querySelectorAll('#main-map-stage .mm-city').forEach(function(city, idx) {
+    setTimeout(function() { replayCityClass(city, 'demo-city-battle', 900); }, idx * 40);
+  });
+  replayCityClass(refs.rewardCardNation, 'demo-city-card-pulse', 950);
+}
+
+function demoCityDayPhaseAnim(phase) {
+  setupCityDemo(6, phase || 'preview');
+  if (phase === 'battle') {
+    replayCityClass(document.getElementById('main-map'), 'demo-city-panel-in', 700);
+    BATTLE_FLICKER_IDX.forEach(function(idx) { replayCityClass(getMapCityNode(idx), 'demo-city-battle', 1450); });
+  } else if (phase === 'settlement') {
+    replayCityClass(document.querySelector('.reward-cards-row'), 'demo-city-panel-in', 700);
+    replayCityClass(document.querySelector('.chest-area'), 'demo-city-panel-in', 700);
+    replayCityClass(refs.chestWrapper, 'demo-city-chest-focus', 2500);
+    replayCityClass(refs.rewardCardNation, 'demo-city-card-pulse', 950);
+    replayCityClass(refs.rewardCardPersonal, 'demo-city-card-pulse', 950);
+  } else {
+    replayCityClass(document.getElementById('main-map'), 'demo-city-panel-in', 700);
+    replayCityClass(document.getElementById('main-brief-rules'), 'demo-city-panel-in', 700);
+  }
+}
+
+function demoCityMapStateAnim() {
+  BATTLE_CLAIMED_STATE[5] = false;
+  setupCityDemo(6, 'battle');
+  setTimeout(function() { replayCityClass(getMapCityNode(8), 'demo-city-battle', 1450); }, 80);
+  setTimeout(function() { replayCityClass(getMapCityNode(6), 'demo-city-owner', 950); }, 360);
+  setTimeout(function() { replayCityClass(getMapCityNode(5), 'demo-city-capture', 1150); }, 640);
+  setTimeout(function() { replayCityClass(getMapCityNode(2), 'demo-city-enemy-capture', 950); }, 920);
+  setTimeout(function() {
+    var city = getMapCityNode(5);
+    var check = city ? city.querySelector('.mm-city-check') : null;
+    replayCityClass(check, 'demo-city-qty-pop', 700);
+  }, 1220);
+}
+
+function demoCityClickAnim() {
+  BATTLE_CLAIMED_STATE[5] = false;
+  setupCityDemo(6, 'battle');
+  var city = getMapCityNode(5);
+  replayCityClass(city, 'demo-city-press', 360);
+  setTimeout(function() {
+    openCapitalModal(5);
+    replayCityClass(document.getElementById('modal-capital'), 'demo-capital-pop', 520);
+    animateCapResourceCount(document.querySelector('#modal-capital .cap-reward-box .cap-resource-count'), 0, getMyCapitalReward(5), 620);
+  }, 140);
+}
+
+function demoCapitalCaptureAnim() {
+  KAIJIANG_SETTLEMENT_CLAIMED[8] = false;
+  setupCityDemo(3, 'settlement');
+  var city = getMapCityNode(8);
+  replayCityClass(city, 'demo-city-capture', 1150);
+  setTimeout(function() {
+    var check = city ? city.querySelector('.mm-city-check') : null;
+    replayCityClass(check, 'demo-city-qty-pop', 900);
+  }, 260);
+}
+
+function demoCapitalClaimAnim() {
+  BATTLE_CLAIMED_STATE[5] = false;
+  setupCityDemo(6, 'battle');
+  openCapitalModal(5);
+  replayCityClass(document.getElementById('modal-capital'), 'demo-capital-pop', 520);
+  var box = document.querySelector('#modal-capital .cap-reward-box');
+  replayCityClass(box, 'demo-capital-claim', 900);
+  setTimeout(function() {
+    spawnYuanbaoParticlesFromElement(box || getMapCityNode(5), 6);
+    claimCapitalReward(5);
+  }, 360);
+}
+
+function demoScoreCardAnim() {
+  setupCityDemo(6, 'settlement');
+  replayCityClass(refs.rewardCardNation, 'demo-city-card-pulse', 950);
+  replayCityClass(refs.rewardCardPersonal, 'demo-city-card-pulse', 950);
+  document.querySelectorAll('#reward-nation-cityrows .rc-city-row, #reward-personal-rows .rc-formula-row').forEach(function(row, idx) {
+    setTimeout(function() { replayCityClass(row, 'demo-city-row-scan', 950); }, idx * 80);
+  });
+  document.querySelectorAll('.rc-side-total, .rc-formula-result, .rc-reward-qty').forEach(function(el) {
+    replayCityClass(el, 'demo-city-qty-pop', 700);
+  });
+  animateCityNumber(document.getElementById('reward-nation-total'), 8000, 16000, 720);
+  animateCityNumber(document.getElementById('reward-personal-total'), 30000, 43700, 720);
+}
+
+function demoSettlementChestAnim() {
+  setupCityDemo(6, 'settlement');
+  resetSettlementState();
+  replayCityClass(refs.chestWrapper, 'demo-city-chest-focus', 2500);
+  setTimeout(function() { doQualityCharge(); }, 120);
+  setTimeout(function() { doQuantityCharge(); }, 960);
+}
+
+function demoRewardChestToVaultAnim() {
+  setupCityDemo(6, 'settlement');
+  demoState.qualityIndex = DEMO_CONFIG.finalQualityIndex;
+  demoState.quantity = DEMO_CONFIG.finalQuantity;
+  demoState.chestState = 'ready';
+  demoState.animating = false;
+  demoState.received = false;
+  renderSettlementUi();
+  replayCityClass(refs.chestWrapper, 'demo-city-chest-focus', 1200);
+  setTimeout(function() {
+    doCollect();
+    spawnVaultFlyChest();
+  }, 180);
 }
 
 /* ─── 倒计时 ─── */
